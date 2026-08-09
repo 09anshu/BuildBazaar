@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Star, ShoppingCart } from 'lucide-react';
+import { Star, ArrowRight } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../store/slices/cartSlice';
 import { toast } from 'react-toastify';
@@ -11,11 +11,11 @@ const ProductCard = ({ product }) => {
   const { offers } = useSelector(state => state.offers);
 
   // Find the best applicable offer
-  const applicableOffers = offers?.filter(offer => 
-    offer.isActive && 
+  const applicableOffers = offers?.filter(offer =>
+    offer.isActive &&
     (offer.applicableProducts?.length === 0 || offer.applicableProducts?.includes(product._id))
   ) || [];
-  
+
   const bestOffer = applicableOffers.sort((a, b) => b.discountPercent - a.discountPercent)[0];
 
   const addToCartHandler = (e) => {
@@ -33,62 +33,82 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-    <div className="relative flex flex-col m-5 bg-white z-30 p-10 shadow-md hover:shadow-xl transition-shadow duration-300 rounded-md">
-      <p className="absolute top-2 right-2 text-xs italic text-gray-400 z-10">{product.category}</p>
+    <article className="w-full bg-white border border-gray-200 rounded p-5 flex flex-col gap-4 font-inter">
+      {/* Image Container */}
+      <Link to={`/product/${product._id}`} className="block">
+        <div className="w-full aspect-[4/5] bg-gray-50 rounded overflow-hidden flex items-center justify-center p-4 relative">
+          <img
+            className="w-full h-full object-cover rounded mix-blend-multiply"
+            src={getImageUrl(product.image)}
+            alt={product.name}
+          />
 
-      {bestOffer && (
-        <div className="absolute top-2 left-2 z-20">
-          <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm">
-            {bestOffer.discountPercent}% OFF
-          </span>
+          {/* Status Badge */}
+          <div className="absolute top-3 left-3 bg-white/80 backdrop-blur-sm border border-gray-200 px-2 py-1 rounded">
+            <span className={`font-mono-jb text-[11px] font-medium tracking-[0.05em] ${product.countInStock > 0 ? 'text-gray-800' : 'text-red-600'}`}>
+              {product.countInStock > 0 ? 'IN STOCK' : 'OUT OF STOCK'}
+            </span>
+          </div>
+
+          {/* Discount Badge */}
+          {bestOffer && (
+            <div className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded">
+              <span className="font-mono-jb text-[11px] font-medium tracking-[0.05em]">
+                {bestOffer.discountPercent}% OFF
+              </span>
+            </div>
+          )}
         </div>
-      )}
-
-      <Link to={`/product/${product._id}`}>
-        <img 
-          src={getImageUrl(product.image)} 
-          alt={product.name} 
-          className="h-48 w-48 object-contain mx-auto hover:scale-105 transition-transform duration-300"
-        />
       </Link>
 
-      <h4 className="my-3 font-semibold text-lg line-clamp-2 hover:text-amazon_yellow">
-        <Link to={`/product/${product._id}`}>{product.name}</Link>
-      </h4>
+      {/* Product Details */}
+      <div className="flex flex-col gap-2 pt-1">
+        {/* Category */}
+        <span className="font-mono-jb text-[11px] font-medium tracking-[0.05em] text-gray-400 uppercase">
+          {product.category}
+        </span>
 
-      <div className="flex items-center space-x-1">
-        {[...Array(5)].map((_, i) => (
-          <Star 
-            key={i} 
-            className={`h-4 w-4 ${i < Math.floor(product.rating) ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} 
-          />
-        ))}
-        <span className="text-xs text-blue-500 ml-2">({product.numReviews} reviews)</span>
+        {/* Title */}
+        <h2 className="font-inter text-xl font-medium text-gray-900 leading-tight">
+          <Link to={`/product/${product._id}`}>{product.name}</Link>
+        </h2>
+
+        {/* Rating */}
+        <div className="flex items-center gap-2">
+          <div className="flex">
+            {[...Array(5)].map((_, i) => (
+              <Star
+                key={i}
+                className={`h-4 w-4 ${i < Math.floor(product.rating) ? 'text-amber-400 fill-amber-400' : 'text-gray-300'}`}
+              />
+            ))}
+          </div>
+          <span className="font-mono-jb text-[11px] text-gray-400">({product.numReviews})</span>
+        </div>
+
+        {/* Price & Action */}
+        <div className="flex items-end justify-between mt-3">
+          <div className="flex flex-col">
+            <span className="font-mono-jb text-[11px] font-medium tracking-[0.15em] text-gray-400 uppercase mb-1">Price</span>
+            <span className="font-inter text-2xl font-semibold text-gray-900">₹{product.price.toLocaleString('en-IN')}</span>
+          </div>
+
+          {product.countInStock > 0 ? (
+            <button
+              onClick={addToCartHandler}
+              className="group flex items-center gap-1.5 pb-1 border-b border-gray-900 text-gray-900 cursor-pointer transition-colors hover:border-[#C2410C] hover:text-[#C2410C]"
+            >
+              <span className="font-mono-jb text-[11px] font-medium tracking-[0.05em] uppercase">Add to cart</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </button>
+          ) : (
+            <span className="font-mono-jb text-[11px] font-medium tracking-[0.05em] uppercase text-gray-400 pb-1">
+              Unavailable
+            </span>
+          )}
+        </div>
       </div>
-
-      <p className="text-xs my-2 line-clamp-2 text-gray-600">{product.description}</p>
-
-      <div className="mb-5 font-bold text-xl">
-        ₹{product.price.toLocaleString('en-IN')}
-      </div>
-
-      {product.countInStock > 0 ? (
-        <button 
-          onClick={addToCartHandler}
-          className="mt-auto button bg-amazon_yellow font-bold text-xs p-3 rounded-md hover:bg-yellow-500 flex items-center justify-center"
-        >
-          <ShoppingCart className="h-4 w-4 mr-2" />
-          Add to Cart
-        </button>
-      ) : (
-        <button 
-          disabled
-          className="mt-auto button bg-gray-300 text-gray-500 cursor-not-allowed font-bold text-xs p-3 rounded-md"
-        >
-          Out of Stock
-        </button>
-      )}
-    </div>
+    </article>
   );
 };
 

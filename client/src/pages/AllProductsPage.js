@@ -15,7 +15,7 @@ import {
   SlidersHorizontal,
   ChevronRight,
   ChevronDown,
-  ShoppingCart,
+  ArrowRight,
   Star,
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
@@ -271,11 +271,10 @@ const AllProductsPage = () => {
               <button
                 key={cat.label}
                 onClick={() => toggleCategory(cat.label)}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
-                  selectedCategories.includes(cat.label)
+                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${selectedCategories.includes(cat.label)
                     ? 'border-amber-400 bg-amber-50 text-amber-800'
                     : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
-                }`}
+                  }`}
               >
                 <span className="text-lg">{cat.icon}</span>
                 <span>{cat.label}</span>
@@ -294,11 +293,10 @@ const AllProductsPage = () => {
               <button
                 key={brand}
                 onClick={() => toggleBrand(brand)}
-                className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
-                  selectedBrands.includes(brand)
+                className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${selectedBrands.includes(brand)
                     ? 'border-amber-400 bg-amber-50 text-amber-800'
                     : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
-                }`}
+                  }`}
               >
                 {brand}
               </button>
@@ -318,11 +316,10 @@ const AllProductsPage = () => {
               <button
                 key={mat.label}
                 onClick={() => toggleType(mat.label)}
-                className={`flex flex-col items-center justify-center text-center gap-1 rounded-xl border p-2 text-xs font-semibold transition-all ${
-                  selectedTypes.includes(mat.label)
+                className={`flex flex-col items-center justify-center text-center gap-1 rounded-xl border p-2 text-xs font-semibold transition-all ${selectedTypes.includes(mat.label)
                     ? 'border-amber-400 bg-amber-50 text-amber-800'
                     : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
-                }`}
+                  }`}
               >
                 <span className="text-2xl">{mat.icon}</span>
                 <span className="leading-tight">{mat.label}</span>
@@ -372,19 +369,19 @@ const AllProductsPage = () => {
         selectedTypes.length > 0 ||
         inStockOnly ||
         priceRange[1] < 100000) && (
-        <button
-          onClick={() => {
-            setSelectedCategories([]);
-            setSelectedBrands([]);
-            setSelectedTypes([]);
-            setInStockOnly(false);
-            setPriceRange([0, 100000]);
-          }}
-          className="w-full rounded-lg border border-gray-300 py-2 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50"
-        >
-          Clear All Filters
-        </button>
-      )}
+          <button
+            onClick={() => {
+              setSelectedCategories([]);
+              setSelectedBrands([]);
+              setSelectedTypes([]);
+              setInStockOnly(false);
+              setPriceRange([0, 100000]);
+            }}
+            className="w-full rounded-lg border border-gray-300 py-2 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50"
+          >
+            Clear All Filters
+          </button>
+        )}
     </div>
   );
 
@@ -466,11 +463,10 @@ const AllProductsPage = () => {
                         setSortBy(option.value);
                         setIsSortOpen(false);
                       }}
-                      className={`block w-full px-4 py-2 text-left text-sm transition-colors ${
-                        sortBy === option.value
+                      className={`block w-full px-4 py-2 text-left text-sm transition-colors ${sortBy === option.value
                           ? 'bg-amber-50 font-bold text-amber-800'
                           : 'text-gray-700 hover:bg-gray-50'
-                      }`}
+                        }`}
                     >
                       {option.label}
                     </button>
@@ -523,81 +519,91 @@ const AllProductsPage = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-8">
               {filteredProducts.map((product) => (
-                <div
+                <article
                   key={product._id}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  className="w-full bg-white border border-gray-200 rounded p-5 flex flex-col gap-4 font-inter"
                 >
-                  {/* Image */}
+                  {/* Image Container */}
                   <Link
                     to={`/product/${product._id}`}
-                    className="relative block h-52 overflow-hidden bg-gray-50"
+                    className="block"
                   >
-                    <img
-                      src={getImageUrl(product.image)}
-                      alt={product.name}
-                      className="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"
-                    />
+                    <div className="w-full aspect-[4/5] bg-gray-50 rounded overflow-hidden flex items-center justify-center p-4 relative">
+                      <img
+                        src={getImageUrl(product.image)}
+                        alt={product.name}
+                        className="w-full h-full object-cover rounded mix-blend-multiply"
+                      />
+
+                      {/* Status Badge */}
+                      <div className="absolute top-3 left-3 bg-white/80 backdrop-blur-sm border border-gray-200 px-2 py-1 rounded">
+                        <span className={`font-mono-jb text-[11px] font-medium tracking-[0.05em] ${product.countInStock > 0 ? 'text-gray-800' : 'text-red-600'}`}>
+                          {product.countInStock > 0 ? 'IN STOCK' : 'OUT OF STOCK'}
+                        </span>
+                      </div>
+                    </div>
                   </Link>
 
-                  {/* Info */}
-                  <div className="flex flex-1 flex-col p-4">
+                  {/* Product Details */}
+                  <div className="flex flex-col gap-2 pt-1 flex-1">
+                    {/* Category */}
+                    <span className="font-mono-jb text-[11px] font-medium tracking-[0.05em] text-gray-400 uppercase">
+                      {product.category}
+                    </span>
+
+                    {/* Title */}
                     <Link
                       to={`/product/${product._id}`}
-                      className="mb-1 text-sm font-bold text-gray-900 line-clamp-2 hover:text-amber-700 transition-colors"
+                      className="font-inter text-xl font-medium text-gray-900 leading-tight"
                     >
                       {product.name}
                     </Link>
 
                     {/* Rating */}
-                    <div className="mb-2 flex items-center gap-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`h-3 w-3 ${
-                            i < Math.floor(product.rating)
-                              ? 'fill-amber-400 text-amber-400'
-                              : 'text-gray-300'
-                          }`}
-                        />
-                      ))}
-                      <span className="ml-1 text-xs text-gray-400">
+                    <div className="flex items-center gap-2">
+                      <div className="flex">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`h-4 w-4 ${i < Math.floor(product.rating)
+                                ? 'fill-amber-400 text-amber-400'
+                                : 'text-gray-300'
+                              }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="font-mono-jb text-[11px] text-gray-400">
                         ({product.numReviews})
                       </span>
                     </div>
 
-                    {/* Price + Stock */}
-                    <div className="mt-auto flex items-end justify-between">
-                      <span className="text-xl font-black text-gray-900">
-                        ₹{product.price.toLocaleString('en-IN')}
-                      </span>
-                      <span
-                        className={`text-xs font-semibold ${
-                          product.countInStock > 0
-                            ? 'text-emerald-600'
-                            : 'text-red-500'
-                        }`}
-                      >
-                        {product.countInStock > 0 ? 'In Stock' : 'Out of Stock'}
-                      </span>
-                    </div>
+                    {/* Price & Action */}
+                    <div className="flex items-end justify-between mt-auto pt-3">
+                      <div className="flex flex-col">
+                        <span className="font-mono-jb text-[11px] font-medium tracking-[0.15em] text-gray-400 uppercase mb-1">Price</span>
+                        <span className="font-inter text-2xl font-semibold text-gray-900">
+                          ₹{product.price.toLocaleString('en-IN')}
+                        </span>
+                      </div>
 
-                    {/* Quick Add */}
-                    <button
-                      onClick={() => addToCartHandler(product)}
-                      disabled={product.countInStock === 0}
-                      className={`mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold transition-colors ${
-                        product.countInStock > 0
-                          ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                          : 'cursor-not-allowed bg-gray-200 text-gray-400'
-                      }`}
-                    >
-                      <ShoppingCart className="h-4 w-4" />
-                      Quick Add
-                    </button>
+                      {product.countInStock > 0 ? (
+                        <button
+                          onClick={() => addToCartHandler(product)}
+                          className="group flex items-center gap-1.5 pb-1 border-b border-gray-900 text-gray-900 cursor-pointer transition-colors hover:border-[#C2410C] hover:text-[#C2410C]"
+                        >
+                          <span className="font-mono-jb text-[11px] font-medium tracking-[0.05em] uppercase">Add to cart</span>
+                          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                        </button>
+                      ) : (
+                        <span className="font-mono-jb text-[11px] font-medium tracking-[0.05em] uppercase text-gray-400 pb-1">
+                          Unavailable
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           )}

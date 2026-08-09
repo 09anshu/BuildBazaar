@@ -1,9 +1,12 @@
 import React, { useEffect } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import socket from './utils/socket';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { ToastContainer } from 'react-toastify';
+import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import axios from 'axios';
+import { logout } from './store/slices/authSlice';
+
 
 // Components
 import Navbar from './components/Navbar';
@@ -33,8 +36,34 @@ import ContactSupportPage from './pages/ContactSupportPage';
 import InfoPage from './pages/InfoPage';
 import DemoPaymentPage from './pages/DemoPaymentPage';
 import PaymentSuccessPage from './pages/PaymentSuccessPage';
+
+
 function App() {
   const { userInfo } = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    // Add global Axios interceptor for 401 Unauthorized
+    const interceptor = axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        const isAuthError = error.response && error.response.status === 401;
+        const isLoginRoute = error.config && error.config.url && error.config.url.includes('/api/users/login');
+        
+        if (isAuthError && !isLoginRoute) {
+           // Token is invalid/expired and this wasn't a failed login attempt.
+           // Cleanly log the user out and halt the promise chain to prevent
+           // downstream catch blocks from spamming error toasts.
+           dispatch(logout());
+           return new Promise(() => {}); 
+        }
+        return Promise.reject(error);
+      }
+    );
+    return () => {
+      axios.interceptors.response.eject(interceptor);
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     if (userInfo) {

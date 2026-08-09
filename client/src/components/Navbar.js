@@ -22,6 +22,7 @@ import {
 import { logout } from '../store/slices/authSlice';
 import { saveShippingAddress } from '../store/slices/cartSlice';
 import NotificationDropdown from './NotificationDropdown';
+import AddToCartToast from './AddToCartToast';
 import socket from '../utils/socket';
 import { toast } from 'react-toastify';
 
@@ -43,6 +44,28 @@ const Navbar = () => {
   const { userInfo } = useSelector((state) => state.auth);
   const { cartItems, shippingAddress } = useSelector((state) => state.cart);
   const cartCount = cartItems.reduce((acc, item) => acc + item.qty, 0);
+
+  const [bumpCart, setBumpCart] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const prevCartCount = useRef(cartCount);
+  const hideTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (cartCount > prevCartCount.current) {
+      if (location.pathname !== '/cart') {
+        setBumpCart(true);
+        setShowToast(true);
+        
+        setTimeout(() => setBumpCart(false), 200);
+
+        if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+        hideTimerRef.current = setTimeout(() => {
+          setShowToast(false);
+        }, 1800);
+      }
+    }
+    prevCartCount.current = cartCount;
+  }, [cartCount, location.pathname]);
 
 
   useEffect(() => {
@@ -149,29 +172,30 @@ const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-50 text-white">
+      <AddToCartToast show={showToast} count={cartCount} />
       {/* Top Nav */}
-      <div className="flex items-center gap-3 bg-[#0f1117] px-4 py-3">
-        <div className="flex flex-grow items-center gap-3 sm:flex-initial sm:gap-4">
-          <Link to="/" className="text-2xl font-black tracking-wide text-[#f5a623]">
-            Build<span className="text-white">Bazaar</span>
+      <div className="flex items-center gap-3 bg-[#000000] px-4 py-1 shadow-[0_4px_20px_-2px_rgba(255,255,255,0.1)]">
+        <div className="flex flex-grow items-center gap-6 sm:flex-initial sm:gap-10">
+          <Link to="/" className="flex items-center">
+            <img src="/buildbazaarlogo.png" alt="BuildBazaar Logo" className="h-20 w-auto -my-4 object-contain" />
           </Link>
 
           <div className="relative hidden md:block" ref={locationPanelRef}>
             <button
               type="button"
               onClick={openLocationPanel}
-              className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-left text-xs text-white/90 transition-colors hover:border-[#f5a623]/50 hover:bg-white/10"
+              className="flex min-h-14 items-center gap-3 rounded-sm border border-white/10 bg-[#111111] px-5 py-1 text-left text-sm text-white/90 transition-colors hover:border-[#ffffff]/50 hover:bg-[#444]"
             >
-              <MapPin className="h-4 w-4 shrink-0 text-[#f5a623]" />
+              <MapPin className="h-6 w-6 shrink-0 text-[#ffffff]" />
               <span className="leading-tight">
-                <span className="block text-[11px] text-white/55">Deliver to</span>
-                <span className="font-semibold text-white">{displayLocationLine}</span>
+                <span className="block text-xs uppercase tracking-[0.12em] text-white/55">Deliver to</span>
+                <span className="block max-w-[10rem] truncate text-base font-semibold text-white">{displayLocationLine}</span>
               </span>
-              <ChevronDown className="h-4 w-4 text-white/65" />
+              <ChevronDown className="h-5 w-5 text-white/65" />
             </button>
 
             {isLocationOpen ? (
-              <div className="absolute left-0 top-full z-50 mt-3 w-[26rem] rounded-2xl border border-white/10 bg-[#11151d] p-4 shadow-2xl shadow-black/40">
+              <div className="absolute left-0 top-full z-50 mt-3 w-[26rem] rounded-2xl border border-white/10 bg-[#000000] p-4 shadow-2xl shadow-black/40">
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-bold text-white">Deliver to site location</p>
@@ -186,14 +210,14 @@ const Navbar = () => {
                   <button
                     type="button"
                     onClick={() => setLocationMode('address')}
-                    className={`flex-1 rounded-full px-3 py-2 transition-colors ${locationMode === 'address' ? 'bg-[#f5a623] text-slate-950' : 'text-white/75 hover:text-white'}`}
+                    className={`flex-1 rounded-full px-3 py-2 transition-colors ${locationMode === 'address' ? 'bg-[#ffffff] text-slate-950' : 'text-white/75 hover:text-white'}`}
                   >
                     Address
                   </button>
                   <button
                     type="button"
                     onClick={() => setLocationMode('gps')}
-                    className={`flex-1 rounded-full px-3 py-2 transition-colors ${locationMode === 'gps' ? 'bg-[#f5a623] text-slate-950' : 'text-white/75 hover:text-white'}`}
+                    className={`flex-1 rounded-full px-3 py-2 transition-colors ${locationMode === 'gps' ? 'bg-[#ffffff] text-slate-950' : 'text-white/75 hover:text-white'}`}
                   >
                     GPS
                   </button>
@@ -206,7 +230,7 @@ const Navbar = () => {
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="Site address"
-                      className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#f5a623]/60 focus:outline-none"
+                      className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#ffffff]/60 focus:outline-none"
                     />
                     <div className="grid grid-cols-2 gap-3">
                       <input
@@ -214,14 +238,14 @@ const Navbar = () => {
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder="City"
-                        className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#f5a623]/60 focus:outline-none"
+                        className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#ffffff]/60 focus:outline-none"
                       />
                       <input
                         type="text"
                         value={postalCode}
                         onChange={(e) => setPostalCode(e.target.value)}
                         placeholder="Postal code"
-                        className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#f5a623]/60 focus:outline-none"
+                        className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#ffffff]/60 focus:outline-none"
                       />
                     </div>
                     <input
@@ -229,7 +253,7 @@ const Navbar = () => {
                       value={country}
                       onChange={(e) => setCountry(e.target.value)}
                       placeholder="Country"
-                      className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#f5a623]/60 focus:outline-none"
+                      className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#ffffff]/60 focus:outline-none"
                     />
                   </div>
                 ) : (
@@ -237,7 +261,7 @@ const Navbar = () => {
                     <button
                       type="button"
                       onClick={useCurrentLocation}
-                      className="rounded-xl border border-[#f5a623]/40 bg-[#f5a623] px-4 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-[#e79d1f]"
+                      className="rounded-xl border border-[#ffffff]/40 bg-[#ffffff] px-4 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-gray-200"
                     >
                       Use my GPS location
                     </button>
@@ -265,14 +289,14 @@ const Navbar = () => {
                   <button
                     type="button"
                     onClick={saveLocation}
-                    className="flex-1 rounded-full bg-[#f5a623] px-4 py-2 text-sm font-bold text-slate-950 transition-colors hover:bg-[#e79d1f]"
+                    className="flex-1 rounded-full bg-[#ffffff] px-4 py-2 text-sm font-bold text-slate-950 transition-colors hover:bg-gray-200"
                   >
                     Save site location
                   </button>
                   <button
                     type="button"
                     onClick={useCurrentLocation}
-                    className="rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#f5a623]/50 hover:bg-white/5"
+                    className="rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#ffffff]/50 hover:bg-white/5"
                   >
                     GPS
                   </button>
@@ -285,27 +309,27 @@ const Navbar = () => {
         {/* Search */}
         <form
           onSubmit={submitHandler}
-          className="hidden h-11 flex-grow cursor-pointer items-stretch overflow-hidden rounded-full bg-white sm:flex"
+          className="hidden h-12 max-w-3xl w-full mx-auto cursor-pointer items-stretch overflow-hidden rounded-sm border border-white/10 bg-white shadow-[0_4px_18px_rgba(0,0,0,0.08)] sm:flex"
         >
           <input
             type="text"
-            className="h-full w-6 flex-grow flex-shrink bg-white px-4 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none"
+            className="h-full flex-grow bg-white px-5 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none"
             placeholder="Search for materials, machinery, tools..."
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
           />
-          <button type="submit" className="flex h-full items-center justify-center bg-[#f5a623] px-5 text-slate-950 transition-colors hover:bg-[#e79d1f]">
-            <Search className="h-5 w-5" />
+          <button type="submit" className="flex h-full items-center justify-center bg-[#111111] px-6 text-white transition-colors hover:bg-[#444]">
+            <Search className="h-6 w-6" />
           </button>
         </form>
 
         {/* Right Nav */}
-        <div className="mx-6 flex items-center whitespace-nowrap text-xs text-white space-x-4 md:space-x-6">
+        <div className="mx-5 flex items-center whitespace-nowrap text-sm text-white space-x-6 md:space-x-10">
           {userInfo ? (
             <div className="relative group cursor-pointer link">
-              <p className="font-extrabold md:text-sm flex items-center">
+              <p className="font-extrabold md:text-xl flex items-center tracking-wide">
                 Hello, {userInfo.name}
-                <User className="h-4 w-4 ml-1" />
+                <User className="h-6 w-6 ml-2" />
               </p>
               <div className="absolute top-full right-0 z-50 hidden w-48 group-hover:block pt-2">
                 <div className="rounded-md bg-white py-2 text-black shadow-lg">
@@ -352,9 +376,8 @@ const Navbar = () => {
               </div>
             </div>
           ) : (
-            <Link to="/login" className="link">
-              <p>Hello, sign in</p>
-              <p className="font-extrabold md:text-sm">Account & Lists</p>
+            <Link to="/login" className="inline-flex min-h-10 items-center rounded-sm border border-white/30 bg-[#000000] px-4 py-2 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] transition-colors hover:border-[#ffffff]/70 hover:bg-[#363636]">
+              <p className="ml-2 text-sm font-black uppercase tracking-[0.16em] text-white">Account</p>
             </Link>
           )}
 
@@ -362,21 +385,19 @@ const Navbar = () => {
 
           <Link
             to="/cart"
-            className="relative inline-flex items-center gap-2 rounded-full border border-[#f5a623] bg-[#f5a623] px-4 py-2 font-bold text-slate-950 shadow-lg shadow-[#f5a623]/20 transition-colors hover:bg-[#e79d1f]"
+            className="relative flex items-center gap-3 bg-[#111111] px-6 py-1 rounded-sm hover:bg-[#222222] transition-colors"
           >
-            <span className="relative inline-flex items-center justify-center">
-              <ShoppingCart className="h-5 w-5" />
-              <span className="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-slate-950 bg-slate-950 px-1 text-[10px] font-black text-white">
-                {cartCount}
-              </span>
+            <ShoppingCart className="h-6 w-6 text-white" />
+            <span className="hidden md:inline font-extrabold text-white text-lg tracking-wide">CART</span>
+            <span className={`absolute -top-3 -right-3 bg-[#f5a623] text-black text-xs font-bold min-w-[28px] h-[28px] px-1 flex items-center justify-center rounded-full shadow-sm transition-transform duration-150 ${bumpCart ? 'scale-[1.35]' : 'scale-100'}`}>
+              {cartCount}
             </span>
-            <span className="hidden md:inline">Cart</span>
           </Link>
         </div>
       </div>
 
       {/* Bottom Nav */}
-      <div className="flex items-center gap-2 overflow-x-auto border-t border-white/5 bg-[#181b24] px-4 py-2 text-sm text-white">
+      <div className="flex items-center gap-2 overflow-x-auto border-t border-white/30 bg-[#000000] px-4 py-2 text-base text-white">
         <Link to="/all-products" className="link flex items-center font-bold text-white/90">
           <Menu className="h-6 w-6 mr-1" />
           All
@@ -390,8 +411,8 @@ const Navbar = () => {
               key={category.label}
               to={category.to}
               className={`relative inline-flex items-center gap-2 rounded-full px-3 py-2 font-semibold transition-all duration-200 whitespace-nowrap ${isActive
-                  ? 'bg-[#f5a623] text-slate-950 shadow-md shadow-[#f5a623]/25'
-                  : 'text-white/70 hover:bg-white/10 hover:text-white'
+                ? 'bg-[#ffffff] text-slate-950 shadow-md shadow-[#ffffff]/25'
+                : 'text-white/70 hover:bg-white/10 hover:text-white'
                 }`}
             >
               <Icon className="h-4 w-4" />
@@ -400,6 +421,7 @@ const Navbar = () => {
           );
         })}
       </div>
+
     </header>
   );
 };

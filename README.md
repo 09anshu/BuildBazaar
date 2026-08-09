@@ -55,6 +55,12 @@ A modern, full-stack e-commerce web application for buying and selling construct
 - Manual address entry for delivery
 - Saved shipping addresses for checkout
 
+### 🎨 Current UI Refresh
+- Sleek black and white navbar, squarer control edges, and compact account/cart buttons
+- Homepage hero with a full-width immersive background video, bold CTA buttons, and a four-panel feature strip beneath the banner
+- Live promo offer strip displayed above the homepage content, while product cards keep the simpler classic layout
+- Consistent high-contrast action buttons across the homepage and header controls
+
 ---
 
 ## 🔹 Role-Based Dashboards (RBAC)

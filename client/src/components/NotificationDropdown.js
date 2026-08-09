@@ -111,12 +111,12 @@ const NotificationDropdown = () => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={toggleDropdown}
-        className="relative hidden items-center justify-center rounded-full border border-white/15 bg-white/5 p-2 transition-colors hover:border-[#f5a623]/50 hover:bg-white/10 md:inline-flex"
+        className="relative hidden items-center justify-center rounded-full border border-white/15 bg-white/5 p-3 transition-colors hover:border-[#f5a623]/50 hover:bg-white/10 md:inline-flex"
         aria-label="Notifications"
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="h-6 w-6" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f5a623] px-1 text-[10px] font-bold text-slate-950">
+          <span className="absolute -right-2 -top-2 inline-flex h-5 min-w-[20px] px-1 items-center justify-center rounded-full bg-[#f5a623] text-xs font-bold text-slate-950">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}

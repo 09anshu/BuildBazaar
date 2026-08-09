@@ -16,3 +16,21 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Seamless CSS marquee — left to right, pixel-perfect via JS-measured --set-width */
+@keyframes marquee {
+  from {
+    transform: translateX(calc(var(--set-width, 50%) * -1));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.ticker-track {
+  animation: marquee 20s linear infinite;
+}
+
+.ticker-wrapper:hover .ticker-track {
+  animation-play-state: paused;
+}

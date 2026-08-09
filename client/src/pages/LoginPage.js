@@ -36,12 +36,6 @@ const LoginPage = () => {
     }
   };
 
-  useEffect(() => {
-    if (error) {
-      toast.error(error);
-      dispatch(clearAuthError());
-    }
-  }, [dispatch, error]);
 
   return (
     <div className="bg-white min-h-screen flex flex-col items-center pt-10">

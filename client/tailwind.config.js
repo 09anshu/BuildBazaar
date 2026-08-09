@@ -13,15 +13,11 @@ module.exports = {
         amazon_yellow: "#febd69",
         light_bg: "#f3f3f3",
       },
-      animation: {
-        marquee: 'marquee 25s linear infinite',
+      fontFamily: {
+        inter: ["Inter", "sans-serif"],
+        "mono-jb": ["JetBrains Mono", "monospace"],
       },
-      keyframes: {
-        marquee: {
-          '0%': { transform: 'translateX(100vw)' },
-          '100%': { transform: 'translateX(-100%)' },
-        }
-      },
+
     },
   },
   plugins: [],

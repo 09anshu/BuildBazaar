@@ -1,44 +1,110 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { listProducts } from '../store/slices/productSlice';
 import { fetchOffers } from '../store/slices/offerSlice';
 import ProductCard from '../components/ProductCard';
-import { ShieldCheck, Package, Truck, Wrench } from 'lucide-react';
+import OfferBannerCard from '../components/OfferBannerCard';
+import { ShieldCheck, Package, Truck, Wrench, ArrowRight } from 'lucide-react';
 
 const CategoryCard = ({ category }) => {
   const [imageError, setImageError] = useState(false);
   const CategoryIcon = category.icon;
 
   return (
-    <div className="group rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-400 hover:shadow-xl">
-      <div className="mb-4 flex items-center justify-between gap-4">
+    <div className="group bg-white border border-slate-200 p-5 rounded hover:shadow-xl transition-all duration-300 flex flex-col h-full">
+      <div className="flex justify-between items-start mb-6">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">{category.name}</h2>
-          <p className="text-sm text-gray-500">{category.count}</p>
+          <h3 className="text-xl font-bold">{category.name}</h3>
+          <p className="text-sm text-slate-500">{category.count}</p>
         </div>
-        <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-          Shop now
-        </span>
+        <Link 
+          to={category.link} 
+          className="flex items-center gap-1 text-[#C2410C] text-sm font-semibold bg-orange-50 px-3 py-1 rounded-full group-hover:bg-[#C2410C] group-hover:text-white transition-colors"
+        >
+          Shop now <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
 
-      <Link to={category.link} className="block overflow-hidden rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 to-white">
-        <div className="relative h-56 w-full overflow-hidden">
-          {!imageError ? (
-            <img
-              src={category.image}
-              alt={category.name}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              onError={() => setImageError(true)}
-            />
-          ) : (
-            <div className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${category.fallbackBg}`}>
-              <CategoryIcon className="h-16 w-16 text-white/90" />
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
-        </div>
+      <Link to={category.link} className="relative aspect-[4/5] overflow-hidden rounded-sm mt-auto block">
+        {!imageError ? (
+          <img
+            src={category.image}
+            alt={category.name}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+            onError={() => setImageError(true)}
+          />
+        ) : (
+          <div className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${category.fallbackBg}`}>
+            <CategoryIcon className="h-16 w-16 text-white/90 transform -rotate-12 group-hover:rotate-0 transition-transform duration-500" />
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
       </Link>
+    </div>
+  );
+};
+
+/**
+ * Dynamic marquee that measures content width and calculates
+ * the exact number of copies needed for seamless looping.
+ */
+const OfferMarquee = ({ offers }) => {
+  const measureRef = useRef(null);
+  const [setWidth, setSetWidth] = useState(0);
+  const [copies, setCopies] = useState(2);
+
+  const measure = useCallback(() => {
+    if (!measureRef.current) return;
+    const w = measureRef.current.scrollWidth;
+    setSetWidth(w);
+    const viewportW = window.innerWidth;
+    // Need enough copies so total width >= 2× viewport
+    const needed = Math.ceil((viewportW * 2) / Math.max(w, 1)) + 1;
+    setCopies(Math.max(needed, 2));
+  }, []);
+
+  useEffect(() => {
+    // Initial measure after render
+    const timer = setTimeout(measure, 100);
+    window.addEventListener('resize', measure);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', measure);
+    };
+  }, [measure, offers]);
+
+  // Build array of copy indices
+  const copyIndices = Array.from({ length: copies }, (_, i) => i);
+
+  return (
+    <div className="bg-white relative z-30 w-full border-b border-gray-200 shadow-sm overflow-hidden ticker-wrapper py-3">
+      {/* Hidden measurer — measures 1 set of offers */}
+      <div
+        ref={measureRef}
+        className="flex items-center gap-10 w-max absolute opacity-0 pointer-events-none"
+        aria-hidden="true"
+      >
+        {offers.map((offer) => (
+          <OfferBannerCard key={`measure-${offer._id}`} offer={offer} />
+        ))}
+      </div>
+
+      {/* Visible animated track */}
+      {setWidth > 0 && (
+        <div
+          className="ticker-track flex w-max items-center"
+          style={{ '--set-width': `${setWidth}px` }}
+        >
+          {copyIndices.map((i) => (
+            <div key={`set-${i}`} className="flex items-center gap-10 pr-10" style={{ minWidth: `${setWidth}px` }}>
+              {offers.map((offer) => (
+                <OfferBannerCard key={`${i}-${offer._id}`} offer={offer} />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
@@ -93,6 +159,29 @@ const HomePage = () => {
 
   const heroBadges = ['Fast site delivery', 'Quality certified', '24/7 support'];
 
+  const heroFeatures = [
+    {
+      icon: Truck,
+      title: 'Site Delivery',
+      subtitle: 'Guaranteed 24H-around',
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Quality Assured',
+      subtitle: 'Lab certified grades',
+    },
+    {
+      icon: Wrench,
+      title: 'Quantity Rebates',
+      subtitle: 'Volume based pricing',
+    },
+    {
+      icon: Package,
+      title: '24/7 Site Support',
+      subtitle: 'On-call engineers',
+    },
+  ];
+
   const featuredDeals = [
     {
       name: 'UltraBond OPC Cement',
@@ -128,63 +217,28 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-amber-50/40">
-      {/* Live Promo Offers Marquee */}
+      {/* Live Promo Offers — Dynamic Marquee */}
       {activeOffers.length > 0 && (
-        <div className="bg-amber-400 py-2 relative z-30 overflow-hidden w-full">
-          <div className="whitespace-nowrap animate-marquee flex items-center gap-10 text-slate-900 font-bold">
-            {activeOffers.map((offer, index) => (
-              <div key={`${offer._id}-${index}`} className="flex items-center gap-3 inline-flex">
-                <span className="flex items-center gap-2">
-                  <span className="relative flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-                  </span>
-                  LIVE OFFER:
-                </span>
-                <span className="text-sm bg-white/50 px-3 py-1 rounded-full shadow-sm border border-amber-500/30">
-                  {offer.title}
-                </span>
-                <span className="bg-red-500 text-white px-3 py-1 rounded-full text-xs shadow-sm">
-                  Code: {offer.discountCode}
-                </span>
-              </div>
-            ))}
-            {/* Duplicate for seamless looping (optional depending on length, but safe to add) */}
-            {activeOffers.map((offer, index) => (
-              <div key={`dup-${offer._id}-${index}`} className="flex items-center gap-3 inline-flex">
-                <span className="flex items-center gap-2">
-                  <span className="relative flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-                  </span>
-                  LIVE OFFER:
-                </span>
-                <span className="text-sm bg-white/50 px-3 py-1 rounded-full shadow-sm border border-amber-500/30">
-                  {offer.title}
-                </span>
-                <span className="bg-red-500 text-white px-3 py-1 rounded-full text-xs shadow-sm">
-                  Code: {offer.discountCode}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <OfferMarquee offers={activeOffers} />
       )}
 
       {/* Hero Banner */}
-      <div className="relative h-[34rem] w-full overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=1600&auto=format&fit=crop"
-          alt="Construction site"
+      <div className="relative h-[60vh] min-h-[450px] w-full overflow-hidden md:h-[75vh] xl:h-[85vh]">
+        <video
+          src="/hero-video.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-900/55 to-slate-900/20" />
+        <div className="absolute inset-0 bg-black/60" />
 
-        <div className="absolute left-1/2 top-1/2 z-20 w-full max-w-screen-2xl -translate-x-1/2 -translate-y-1/2 px-4">
+        <div className="absolute top-1/2 z-20 w-full -translate-y-1/2 px-6 md:px-16 lg:px-24 xl:px-32">
           <div className="max-w-3xl text-white">
-            <div className="mb-4 flex flex-wrap gap-3">
+            <div className="mb-6 flex flex-wrap gap-4">
               {heroBadges.map((badge) => (
-                <span key={badge} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur-sm">
+                <span key={badge} className="rounded-full border border-white/30 bg-white/20 px-6 py-3 text-base font-bold backdrop-blur-md shadow-sm">
                   {badge}
                 </span>
               ))}
@@ -195,15 +249,39 @@ const HomePage = () => {
             <p className="mb-8 max-w-2xl text-lg text-slate-200 sm:text-xl">
               Premium construction materials and equipment delivered to your site with dependable service for contractors and builders.
             </p>
-            <div className="flex flex-wrap gap-4">
-              <Link to="/all-products" className="rounded-full bg-amber-400 px-8 py-3 font-bold text-slate-950 transition-colors hover:bg-amber-300">
+            <div className="flex flex-wrap gap-5">
+              <Link to="/all-products" className="rounded-lg border border-[#FF6B35]/50 bg-[#FF6B35]/80 px-10 py-4 text-lg font-extrabold text-slate-950 backdrop-blur-md shadow-[0_10px_15px_-3px_rgba(255,107,53,0.2)] transition-colors hover:bg-[#FF6B35]/90">
                 Shop All Materials
               </Link>
-              <Link to="/category/Machinery" className="rounded-full border border-white/25 bg-white/10 px-8 py-3 font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20">
+              <Link to="/category/Machinery" className="rounded-lg border border-white/30 bg-slate-800/50 px-10 py-4 text-lg font-extrabold text-white backdrop-blur-md transition-colors hover:bg-slate-800/70">
                 Rent Machinery
               </Link>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div className="mx-auto -mt-0 w-full border-t border-gray-200 bg-white shadow-[0_8px_25px_rgba(0,0,0,0.08)]">
+        <div className="grid grid-cols-1 divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x">
+          {heroFeatures.map((feature) => {
+            const Icon = feature.icon;
+
+            return (
+              <div key={feature.title} className="flex items-center gap-4 px-5 py-4">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-[#2d2d2d] shadow-sm">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div className="leading-tight">
+                  <p className="text-[11px] font-black uppercase tracking-[0.22em] text-[#2d2d2d]">
+                    {feature.title}
+                  </p>
+                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-500">
+                    {feature.subtitle}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -229,44 +307,67 @@ const HomePage = () => {
 
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {featuredDeals.map((product) => (
-              <div key={product.name} className="group overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-b from-white to-slate-50 shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl">
-                <div className="relative h-52 overflow-hidden bg-white">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span className={`absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-bold text-white ${product.badge.includes('off') ? 'bg-rose-500' : 'bg-emerald-500'}`}>
-                    {product.badge}
+              <article key={product.name} className="w-full bg-white border border-gray-200 rounded p-5 flex flex-col gap-4 font-inter">
+                {/* Image Container */}
+                <Link to={product.link} className="block">
+                  <div className="w-full aspect-[4/5] bg-gray-50 rounded overflow-hidden flex items-center justify-center p-4 relative">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-full h-full object-cover rounded mix-blend-multiply"
+                    />
+
+                    {/* Badge */}
+                    <div className={`absolute top-3 left-3 backdrop-blur-sm border px-2 py-1 rounded ${product.badge.includes('off') ? 'bg-red-500/90 border-red-400 text-white' : 'bg-white/80 border-gray-200 text-gray-800'}`}>
+                      <span className="font-mono-jb text-[11px] font-medium tracking-[0.05em] uppercase">
+                        {product.badge}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+
+                {/* Product Details */}
+                <div className="flex flex-col gap-2 pt-1">
+                  {/* Brand */}
+                  <span className="font-mono-jb text-[11px] font-medium tracking-[0.05em] text-gray-400 uppercase">
+                    {product.brand}
                   </span>
-                </div>
-                <div className="space-y-3 p-5">
-                  <div>
-                    <p className="text-sm font-semibold text-gray-500">{product.brand}</p>
-                    <h3 className="text-lg font-bold text-gray-900">{product.name}</h3>
-                    <p className="text-sm text-gray-500">{product.unit}</p>
-                  </div>
-                  <div className="flex items-end gap-3">
-                    <span className="text-2xl font-black text-gray-900">₹{product.price.toLocaleString('en-IN')}</span>
-                    <span className="pb-1 text-sm text-gray-500 line-through">₹{product.originalPrice.toLocaleString('en-IN')}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Link to={product.link} className="text-sm font-semibold text-blue-700 hover:underline">
-                      See details
+
+                  {/* Title */}
+                  <h3 className="font-inter text-xl font-medium text-gray-900 leading-tight">
+                    {product.name}
+                  </h3>
+
+                  {/* Unit */}
+                  <span className="font-inter text-sm text-gray-400">{product.unit}</span>
+
+                  {/* Price & Action */}
+                  <div className="flex items-end justify-between mt-3">
+                    <div className="flex flex-col">
+                      <span className="font-mono-jb text-[11px] font-medium tracking-[0.15em] text-gray-400 uppercase mb-1">Price</span>
+                      <div className="flex items-end gap-2">
+                        <span className="font-inter text-2xl font-semibold text-gray-900">₹{product.price.toLocaleString('en-IN')}</span>
+                        <span className="font-inter text-sm text-gray-400 line-through pb-0.5">₹{product.originalPrice.toLocaleString('en-IN')}</span>
+                      </div>
+                    </div>
+
+                    <Link
+                      to={product.link}
+                      className="group flex items-center gap-1.5 pb-1 border-b border-gray-900 text-gray-900 transition-colors hover:border-[#C2410C] hover:text-[#C2410C]"
+                    >
+                      <span className="font-mono-jb text-[11px] font-medium tracking-[0.05em] uppercase">See details</span>
+                      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </Link>
-                    <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-                      Site ready
-                    </span>
                   </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
 
           {loading ? null : error ? null : products.length > 0 ? (
             <div className="mt-8 border-t border-gray-100 pt-6">
               <h3 className="mb-4 text-xl font-bold text-gray-900">More from the catalog</h3>
-              <div className="grid grid-flow-row-dense md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mx-auto">
+              <div className="grid grid-flow-row-dense gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-8 mx-auto">
                 {products.slice(0, 4).map((product) => (
                   <ProductCard key={product._id} product={product} />
                 ))}
@@ -289,7 +390,7 @@ const HomePage = () => {
         {/* More Products */}
         <div className="bg-white p-6 shadow-md mb-10">
           <h2 className="text-2xl font-bold mb-6">Recommended for You</h2>
-          <div className="grid grid-flow-row-dense md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mx-auto">
+          <div className="grid grid-flow-row-dense gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-8 mx-auto">
             {products.slice(4, 12).map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}

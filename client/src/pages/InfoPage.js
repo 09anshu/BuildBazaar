@@ -1,8 +1,44 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Building2, Users, Leaf, Newspaper, HelpCircle, Truck, BookOpen, Megaphone, Handshake, ArrowLeft } from 'lucide-react';
+import { Building2, Users, Leaf, Newspaper, HelpCircle, Truck, BookOpen, Megaphone, Handshake, ArrowLeft, Shield, FileText } from 'lucide-react';
 
 const pages = {
+  terms: {
+    title: 'Terms of Service',
+    icon: FileText,
+    sections: [
+      {
+        heading: 'Terms of Use',
+        content: 'Welcome to BuildBazaar. By accessing and using this website, you accept and agree to be bound by the terms and provision of this agreement. Any participation in this service will constitute acceptance of this agreement.'
+      },
+      {
+        heading: 'User Responsibilities',
+        content: 'You must provide accurate information during registration and keep your account details secure. You agree not to use the platform for any illegal or unauthorized purpose.'
+      },
+      {
+        heading: 'Modifications',
+        content: 'BuildBazaar reserves the right to modify these terms at any time. Your continued use of the site after any such changes constitutes your acceptance of the new terms.'
+      }
+    ]
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    icon: Shield,
+    sections: [
+      {
+        heading: 'Information We Collect',
+        content: 'We collect information from you when you register on our site, place an order, subscribe to our newsletter, or fill out a form. This includes your name, email, shipping address, and phone number.'
+      },
+      {
+        heading: 'How We Use Information',
+        content: 'Any of the information we collect from you may be used to process transactions, personalize your experience, improve our website, and improve customer service.'
+      },
+      {
+        heading: 'Data Protection',
+        content: 'We implement a variety of security measures to maintain the safety of your personal information. We do not sell, trade, or otherwise transfer to outside parties your personally identifiable information.'
+      }
+    ]
+  },
   about: {
     title: 'About BuildBazaar',
     icon: Building2,

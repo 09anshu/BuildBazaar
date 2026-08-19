@@ -2,7 +2,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { toast } from 'react-toastify';
 import socket from '../utils/socket';
 import {
   Search, Package, Users, CheckCircle, Clock, Headphones, AlertCircle, RefreshCw,
@@ -84,7 +83,7 @@ const SupportDashboard = () => {
         fetchActivityLogs(),
       ]);
     } catch (error) {
-      toast.error('Error fetching data');
+      console.error('Error fetching data');
     } finally {
       setLoading(false);
     }
@@ -168,7 +167,7 @@ const SupportDashboard = () => {
 
       fetchOrders();
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Error updating order status');
+      console.error(error.response?.data?.message || 'Error updating order status');
     }
   };
 
@@ -181,7 +180,7 @@ const SupportDashboard = () => {
       setCancelReason('');
       fetchOrders();
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Error cancelling order');
+      console.error(error.response?.data?.message || 'Error cancelling order');
     }
   };
 
@@ -194,7 +193,7 @@ const SupportDashboard = () => {
       setRefundAmount('');
       fetchOrders();
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Error processing refund');
+      console.error(error.response?.data?.message || 'Error processing refund');
     }
   };
 
@@ -207,7 +206,7 @@ const SupportDashboard = () => {
       setAddressForm({ address: '', city: '', postalCode: '', country: '' });
       fetchOrders();
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Error updating address');
+      console.error(error.response?.data?.message || 'Error updating address');
     }
   };
 
@@ -221,7 +220,7 @@ const SupportDashboard = () => {
       setTicketReply(prev => ({ ...prev, [ticketId]: '' }));
       fetchTickets();
     } catch (error) {
-      toast.error('Error replying');
+      console.error('Error replying');
     }
   };
 
@@ -231,7 +230,7 @@ const SupportDashboard = () => {
 
       fetchTickets();
     } catch (error) {
-      toast.error('Error updating ticket');
+      console.error('Error updating ticket');
     }
   };
 
@@ -250,7 +249,7 @@ const SupportDashboard = () => {
       setFaqForm({ question: '', answer: '', category: 'General' });
       fetchFaqs();
     } catch (error) {
-      toast.error('Error saving FAQ');
+      console.error('Error saving FAQ');
     }
   };
 
@@ -261,7 +260,7 @@ const SupportDashboard = () => {
 
       fetchFaqs();
     } catch (error) {
-      toast.error('Error deleting FAQ');
+      console.error('Error deleting FAQ');
     }
   };
 
@@ -271,7 +270,7 @@ const SupportDashboard = () => {
 
       fetchFaqs();
     } catch (error) {
-      toast.error('Error toggling FAQ');
+      console.error('Error toggling FAQ');
     }
   };
 
@@ -282,7 +281,7 @@ const SupportDashboard = () => {
 
       fetchChatSessions();
     } catch (error) {
-      toast.error('Error claiming session');
+      console.error('Error claiming session');
     }
   };
 
@@ -292,7 +291,7 @@ const SupportDashboard = () => {
 
       fetchChatSessions();
     } catch (error) {
-      toast.error('Error closing session');
+      console.error('Error closing session');
     }
   };
 

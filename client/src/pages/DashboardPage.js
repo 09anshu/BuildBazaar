@@ -3,7 +3,6 @@ import { useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { Plus, Edit, Trash2, Package, ShoppingBag, Users, TrendingUp, X, Shield, BarChart3, Eye, UserCog, ChevronRight } from 'lucide-react';
 import axios from 'axios';
-import { toast } from 'react-toastify';
 import getImageUrl from '../utils/getImageUrl';
 
 const DashboardPage = () => {
@@ -60,7 +59,7 @@ const DashboardPage = () => {
         setSellerProducts(prods);
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      console.error(error.response?.data?.message || error.message);
     } finally {
       setLoading(false);
     }
@@ -90,7 +89,7 @@ const DashboardPage = () => {
       setShowAddForm(false);
       fetchData();
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      console.error(error.response?.data?.message || error.message);
     }
   };
 
@@ -101,7 +100,7 @@ const DashboardPage = () => {
         await axios.delete(`/api/products/${id}`, config);
         setSellerProducts(sellerProducts.filter((p) => p._id !== id));
       } catch (error) {
-        toast.error(error.response?.data?.message || error.message);
+        console.error(error.response?.data?.message || error.message);
       }
     }
   };
@@ -112,7 +111,7 @@ const DashboardPage = () => {
       await axios.put(`/api/orders/${id}/deliver`, {}, config);
       fetchData();
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      console.error(error.response?.data?.message || error.message);
     }
   };
 
@@ -122,7 +121,7 @@ const DashboardPage = () => {
       await axios.put(`/api/users/${userId}`, { role: newRole }, config);
       setAllUsers(allUsers.map(u => u._id === userId ? { ...u, role: newRole } : u));
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      console.error(error.response?.data?.message || error.message);
     }
   };
 
@@ -133,7 +132,7 @@ const DashboardPage = () => {
         await axios.delete(`/api/users/${userId}`, config);
         setAllUsers(allUsers.filter(u => u._id !== userId));
       } catch (error) {
-        toast.error(error.response?.data?.message || error.message);
+        console.error(error.response?.data?.message || error.message);
       }
     }
   };
@@ -150,7 +149,7 @@ const DashboardPage = () => {
       setNewUserRole('customer');
       fetchData(); // Refresh user list
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      console.error(error.response?.data?.message || error.message);
     }
   };
 

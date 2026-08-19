@@ -3,7 +3,6 @@ import { Link, useParams, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { listProducts } from '../store/slices/productSlice';
 import { addToCart } from '../store/slices/cartSlice';
-import { toast } from 'react-toastify';
 import getImageUrl from '../utils/getImageUrl';
 import {
   Search,
@@ -17,6 +16,14 @@ import {
   ChevronDown,
   ArrowRight,
   Star,
+  Wrench,
+  Building2,
+  Factory,
+  Tractor,
+  HardHat,
+  Zap,
+  Droplet,
+  Paintbrush
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 
@@ -236,139 +243,42 @@ const AllProductsPage = () => {
         qty: 1,
       })
     );
+    console.log('Item added to cart!');
   };
 
   const selectedSortLabel =
     SORT_OPTIONS.find((o) => o.value === sortBy)?.label || 'Popular Now';
 
+  const getCategoryCount = (categoryLabel) => {
+    return products.filter((p) => p.category === categoryLabel).length;
+  };
+
+  const getCategoryIcon = (categoryLabel) => {
+    switch (categoryLabel) {
+      case 'Tools': return <Wrench className="w-[18px] h-[18px] text-outline group-hover:text-primary transition-colors" />;
+      case 'Steel': return <Building2 className="w-[18px] h-[18px] text-outline group-hover:text-primary transition-colors" />;
+      case 'Cement': return <Factory className="w-[18px] h-[18px] text-outline group-hover:text-primary transition-colors" />;
+      case 'Machinery': return <Tractor className="w-[18px] h-[18px] text-outline group-hover:text-primary transition-colors" />;
+      case 'Safety': return <HardHat className="w-[18px] h-[18px] text-outline group-hover:text-primary transition-colors" />;
+      case 'Electrical': return <Zap className="w-[18px] h-[18px] text-outline group-hover:text-primary transition-colors" />;
+      case 'Plumbing': return <Droplet className="w-[18px] h-[18px] text-outline group-hover:text-primary transition-colors" />;
+      case 'Paint': return <Paintbrush className="w-[18px] h-[18px] text-outline group-hover:text-primary transition-colors" />;
+      default: return <Wrench className="w-[18px] h-[18px] text-outline group-hover:text-primary transition-colors" />;
+    }
+  };
+
   const FilterSidebar = ({ onClose }) => (
-    <div className="space-y-6">
-      {/* Header for mobile */}
-      {onClose && (
-        <div className="flex items-center justify-between border-b border-gray-200 pb-4">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-            <SlidersHorizontal className="h-5 w-5" /> Filters
-          </h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-900">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-      )}
-
-      {/* Desktop header */}
-      {!onClose && (
-        <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <SlidersHorizontal className="h-5 w-5" /> FILTERS
+    <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-md space-y-md max-h-[calc(100vh-120px)] overflow-y-auto">
+      {/* Header */}
+      <div className="flex justify-between items-center border-b border-outline-variant pb-sm">
+        <h2 className="font-headline-md text-headline-md text-primary flex items-center gap-2">
+          Filters
         </h2>
-      )}
-
-      {/* Category - Only show if we are NOT in a specific category route */}
-      {!urlCategory && (
-        <div>
-          <h3 className="text-sm font-bold text-gray-900 mb-3">Category</h3>
-          <div className="grid grid-cols-2 gap-2">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.label}
-                onClick={() => toggleCategory(cat.label)}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${selectedCategories.includes(cat.label)
-                    ? 'border-amber-400 bg-amber-50 text-amber-800'
-                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
-                  }`}
-              >
-                <span className="text-lg">{cat.icon}</span>
-                <span>{cat.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Brand */}
-      {availableBrands.length > 0 && (
-        <div>
-          <h3 className="text-sm font-bold text-gray-900 mb-3">Brand</h3>
-          <div className="flex flex-wrap gap-2">
-            {availableBrands.map((brand) => (
-              <button
-                key={brand}
-                onClick={() => toggleBrand(brand)}
-                className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${selectedBrands.includes(brand)
-                    ? 'border-amber-400 bg-amber-50 text-amber-800'
-                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
-                  }`}
-              >
-                {brand}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Sub Types / Material Types */}
-      {availableTypes.length > 0 && (
-        <div>
-          <h3 className="text-sm font-bold text-gray-900 mb-3">
-            {urlCategory === 'Tools' || urlCategory === 'Machinery' ? 'Equipment Type' : 'Material Type'}
-          </h3>
-          <div className="grid grid-cols-3 gap-2">
-            {availableTypes.map((mat) => (
-              <button
-                key={mat.label}
-                onClick={() => toggleType(mat.label)}
-                className={`flex flex-col items-center justify-center text-center gap-1 rounded-xl border p-2 text-xs font-semibold transition-all ${selectedTypes.includes(mat.label)
-                    ? 'border-amber-400 bg-amber-50 text-amber-800'
-                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
-                  }`}
-              >
-                <span className="text-2xl">{mat.icon}</span>
-                <span className="leading-tight">{mat.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Price Range */}
-      <div>
-        <h3 className="text-sm font-bold text-gray-900 mb-3">Price Range</h3>
-        <input
-          type="range"
-          min="0"
-          max="100000"
-          step="500"
-          value={priceRange[1]}
-          onChange={(e) => setPriceRange([0, Number(e.target.value)])}
-          className="w-full accent-amber-500"
-        />
-        <div className="flex items-center justify-between text-xs text-gray-500 mt-1">
-          <span>₹0</span>
-          <span className="font-semibold text-gray-900">
-            ₹{priceRange[1].toLocaleString('en-IN')}
-          </span>
-        </div>
-      </div>
-
-      {/* Availability */}
-      <div>
-        <h3 className="text-sm font-bold text-gray-900 mb-3">Availability</h3>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={inStockOnly}
-            onChange={(e) => setInStockOnly(e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300 accent-amber-500"
-          />
-          <span className="text-sm text-gray-700">In Stock</span>
-        </label>
-      </div>
-
-      {/* Clear All */}
-      {(selectedCategories.length > 0 ||
-        selectedBrands.length > 0 ||
-        selectedTypes.length > 0 ||
-        inStockOnly ||
-        priceRange[1] < 100000) && (
+        {onClose ? (
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-900">
+             <X className="h-5 w-5" />
+          </button>
+        ) : (
           <button
             onClick={() => {
               setSelectedCategories([]);
@@ -377,11 +287,138 @@ const AllProductsPage = () => {
               setInStockOnly(false);
               setPriceRange([0, 100000]);
             }}
-            className="w-full rounded-lg border border-gray-300 py-2 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50"
+            className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors uppercase tracking-widest"
           >
-            Clear All Filters
+            Clear All
           </button>
         )}
+      </div>
+
+      {/* Category Section */}
+      {!urlCategory && (
+        <div>
+          <h3 className="font-label-sm text-label-sm text-on-surface-variant mb-xs uppercase tracking-widest">CATEGORY</h3>
+          <ul className="space-y-base">
+            {CATEGORIES.map((cat) => {
+              const isSelected = selectedCategories.includes(cat.label);
+              return (
+                <li
+                  key={cat.label}
+                  onClick={() => toggleCategory(cat.label)}
+                  className="flex justify-between items-center group cursor-pointer"
+                >
+                  <div className="flex items-center gap-xs">
+                    {getCategoryIcon(cat.label)}
+                    <span className={`font-body-md text-body-md group-hover:text-primary transition-colors ${isSelected ? 'text-primary font-semibold' : 'text-on-surface'}`}>
+                      {cat.label}
+                    </span>
+                  </div>
+                  <span className="font-label-sm text-label-sm text-on-surface-variant bg-surface px-xs py-base rounded">
+                    {getCategoryCount(cat.label).toLocaleString('en-US')}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {/* Brand Section */}
+      {availableBrands.length > 0 && (
+        <div className="pt-sm border-t border-outline-variant">
+          <h3 className="font-label-sm text-label-sm text-on-surface-variant mb-xs uppercase tracking-widest">BRAND</h3>
+          <div className="flex flex-wrap gap-xs">
+            {availableBrands.map((brand) => (
+              <button
+                key={brand}
+                onClick={() => toggleBrand(brand)}
+                className={`border rounded px-sm py-xs font-body-md text-body-md cursor-pointer transition-colors ${
+                  selectedBrands.includes(brand)
+                    ? 'bg-primary text-on-primary border-primary'
+                    : 'bg-surface border-outline-variant text-on-surface hover:border-primary'
+                }`}
+              >
+                {brand}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Material Types Section (Using original design but styled as Brand) */}
+      {availableTypes.length > 0 && (
+        <div className="pt-sm border-t border-outline-variant">
+          <h3 className="font-label-sm text-label-sm text-on-surface-variant mb-xs uppercase tracking-widest">
+            {urlCategory === 'Tools' || urlCategory === 'Machinery' ? 'EQUIPMENT TYPE' : 'MATERIAL TYPE'}
+          </h3>
+          <div className="flex flex-wrap gap-xs">
+            {availableTypes.map((mat) => (
+              <button
+                key={mat.label}
+                onClick={() => toggleType(mat.label)}
+                className={`border rounded px-sm py-xs font-body-md text-body-md cursor-pointer transition-colors ${
+                  selectedTypes.includes(mat.label)
+                    ? 'bg-primary text-on-primary border-primary'
+                    : 'bg-surface border-outline-variant text-on-surface hover:border-primary'
+                }`}
+              >
+                {mat.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Price Range Section */}
+      <div className="pt-sm border-t border-outline-variant">
+        <h3 className="font-label-sm text-label-sm text-on-surface-variant mb-xs uppercase tracking-widest">PRICE RANGE</h3>
+        <div className="flex gap-sm items-center">
+          <div className="relative w-full">
+            <span className="absolute left-xs top-1/2 -translate-y-1/2 text-on-surface-variant font-label-sm">₹</span>
+            <input
+              type="number"
+              placeholder="Min"
+              value={priceRange[0] === 0 ? '' : priceRange[0]}
+              onChange={(e) => setPriceRange([Number(e.target.value) || 0, priceRange[1]])}
+              className="w-full pl-md pr-xs py-xs bg-surface border border-outline-variant rounded focus:border-primary focus:ring-0 font-body-md text-body-md"
+            />
+          </div>
+          <span className="text-on-surface-variant">-</span>
+          <div className="relative w-full">
+            <span className="absolute left-xs top-1/2 -translate-y-1/2 text-on-surface-variant font-label-sm">₹</span>
+            <input
+              type="number"
+              placeholder="Max"
+              value={priceRange[1] === 100000 ? '' : priceRange[1]}
+              onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value) || 100000])}
+              className="w-full pl-md pr-xs py-xs bg-surface border border-outline-variant rounded focus:border-primary focus:ring-0 font-body-md text-body-md"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Toggles */}
+      <div className="pt-sm border-t border-outline-variant space-y-sm">
+        <label className="flex items-center justify-between cursor-pointer">
+          <span className="font-body-md text-body-md text-on-surface">In Stock Only</span>
+          <div className="relative">
+            <input
+              type="checkbox"
+              checked={inStockOnly}
+              onChange={(e) => setInStockOnly(e.target.checked)}
+              className="sr-only peer"
+            />
+            <div className="w-10 h-6 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+          </div>
+        </label>
+        <label className="flex items-center justify-between cursor-pointer">
+          <span className="font-body-md text-body-md text-on-surface">Pro Rated</span>
+          <div className="relative">
+            <input type="checkbox" className="sr-only peer" />
+            <div className="w-10 h-6 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+          </div>
+        </label>
+      </div>
     </div>
   );
 
@@ -481,7 +518,7 @@ const AllProductsPage = () => {
       <div className="max-w-screen-2xl mx-auto flex gap-6 px-4 py-6">
         {/* Sidebar - Desktop */}
         <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-28 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="sticky top-28">
             <FilterSidebar />
           </div>
         </aside>

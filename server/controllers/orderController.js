@@ -164,11 +164,21 @@ const getOrders = async (req, res) => {
 // @route   POST /api/orders/enquiry
 // @access  Private
 const createEnquiry = async (req, res) => {
-  const { orderItems, customNotes } = req.body;
+  const { orderItems, customNotes, shippingAddress, paymentMethod } = req.body;
 
   if (orderItems && orderItems.length === 0) {
     res.status(400).json({ message: 'No order items' });
     return;
+  }
+
+  const existingActiveEnquiry = await Order.findOne({
+    user: req.user._id,
+    orderType: 'enquiry',
+    enquiryStatus: { $in: ['pending', 'quoted', 'countered'] }
+  });
+
+  if (existingActiveEnquiry) {
+    return res.status(400).json({ message: 'You already have an active quote request. Please wait for it to be resolved or cancelled before requesting a new one.' });
   } else {
     const order = new Order({
       orderItems,
@@ -176,9 +186,9 @@ const createEnquiry = async (req, res) => {
       orderType: 'enquiry',
       enquiryStatus: 'pending',
       customNotes,
-      // Placeholder data for required fields until quote is accepted
-      shippingAddress: { address: 'TBD', city: 'TBD', postalCode: '00000', country: 'TBD' },
-      paymentMethod: 'Quote',
+      // Use passed data or fallbacks
+      shippingAddress: shippingAddress && shippingAddress.address ? shippingAddress : { address: 'TBD', city: 'TBD', postalCode: '00000', country: 'TBD' },
+      paymentMethod: paymentMethod || 'PayPal',
       itemsPrice: 0,
       taxPrice: 0,
       shippingPrice: 0,
@@ -561,7 +571,7 @@ const getSalesHistory = async (req, res) => {
 const getSalesClosedOrders = async (req, res) => {
   // When a quote is accepted, enquiryStatus stays 'accepted' but orderType
   // changes to 'standard'. Query by enquiryStatus to capture these won deals.
-  const orders = await Order.find({ enquiryStatus: 'accepted' }).populate('user', 'id name email');
+  const orders = await Order.find({ enquiryStatus: 'accepted' }).populate('user', 'id name email').sort({ updatedAt: -1 });
   res.json(orders);
 };
 
@@ -699,6 +709,13 @@ const updateShippingAddress = async (req, res) => {
     return res.status(404).json({ message: 'Order not found' });
   }
 
+  const isOwner = req.user._id.toString() === order.user.toString();
+  const isAdminOrSupport = req.user.isAdmin || req.user.isSupport;
+  
+  if (!isOwner && !isAdminOrSupport) {
+    return res.status(401).json({ message: 'Not authorized to update this order address' });
+  }
+
   if (order.isDelivered) {
     return res.status(400).json({ message: 'Cannot change address of a delivered order' });
   }
@@ -709,6 +726,7 @@ const updateShippingAddress = async (req, res) => {
     city: req.body.city || order.shippingAddress.city,
     postalCode: req.body.postalCode || order.shippingAddress.postalCode,
     country: req.body.country || order.shippingAddress.country,
+    phone: req.body.phone || order.shippingAddress.phone,
   };
 
   const updatedOrder = await order.save();
@@ -718,6 +736,41 @@ const updateShippingAddress = async (req, res) => {
     entityId: order._id,
     action: 'Shipping Address Updated',
     details: `Old: ${oldAddress}, New: ${JSON.stringify(order.shippingAddress)}`,
+    performedBy: req.user._id,
+  });
+
+  res.json(updatedOrder);
+};
+
+// @desc    Update payment method
+// @route   PUT /api/orders/:id/update-payment-method
+// @access  Private
+const updatePaymentMethod = async (req, res) => {
+  const order = await Order.findById(req.params.id);
+
+  if (!order) {
+    return res.status(404).json({ message: 'Order not found' });
+  }
+
+  const isOwner = req.user._id.toString() === order.user.toString();
+  const isAdminOrSupport = req.user.isAdmin || req.user.isSupport;
+
+  if (!isOwner && !isAdminOrSupport) {
+    return res.status(401).json({ message: 'Not authorized to update this order' });
+  }
+
+  if (order.isPaid) {
+    return res.status(400).json({ message: 'Cannot change payment method of a paid order' });
+  }
+
+  order.paymentMethod = req.body.paymentMethod || order.paymentMethod;
+  const updatedOrder = await order.save();
+
+  await logActivity({
+    entityType: 'Order',
+    entityId: order._id,
+    action: 'Payment Method Updated',
+    details: `New method: ${order.paymentMethod}`,
     performedBy: req.user._id,
   });
 
@@ -747,4 +800,5 @@ module.exports = {
   cancelOrder,
   processRefund,
   updateShippingAddress,
+  updatePaymentMethod,
 };

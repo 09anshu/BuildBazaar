@@ -23,6 +23,7 @@ const {
   cancelOrder,
   processRefund,
   updateShippingAddress,
+  updatePaymentMethod,
 } = require('../controllers/orderController');
 const { protect, admin, sales, supportOrAdmin, staff } = require('../middleware/authMiddleware');
 
@@ -58,7 +59,8 @@ router.route('/:id/deliver').put(protect, staff, updateOrderToDelivered);
 router.route('/:id/return-item').put(protect, requestItemReturn);
 router.route('/:id/cancel').put(protect, supportOrAdmin, cancelOrder);
 router.route('/:id/refund').put(protect, supportOrAdmin, processRefund);
-router.route('/:id/update-address').put(protect, supportOrAdmin, updateShippingAddress);
+router.route('/:id/update-address').put(protect, updateShippingAddress);
+router.route('/:id/update-payment-method').put(protect, updatePaymentMethod);
 
 module.exports = router;
 

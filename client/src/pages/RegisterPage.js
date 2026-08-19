@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { clearAuthError, register } from '../store/slices/authSlice';
-import { toast } from 'react-toastify';
 
 const RegisterPage = () => {
   const [name, setName] = useState('');
@@ -36,18 +35,18 @@ const RegisterPage = () => {
     const trimmedEmail = email.trim().toLowerCase();
 
     if (!trimmedName || !trimmedEmail || !password || !confirmPassword) {
-      toast.error('Please complete all required fields.');
+      console.error('Please complete all required fields.');
       return;
     }
 
     if (password !== confirmPassword) {
-      toast.error('Passwords do not match');
+      console.error('Passwords do not match');
     } else {
       try {
         await dispatch(register({ name: trimmedName, email: trimmedEmail, password, role })).unwrap();
         navigate(redirect);
       } catch (err) {
-        toast.error(err || 'Unable to create account. Please try again.');
+        console.error(err || 'Unable to create account. Please try again.');
       }
     }
   };

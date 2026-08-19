@@ -1,16 +1,25 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { clearCart } from '../store/slices/cartSlice';
+import { payOrder } from '../store/slices/orderSlice';
 import { ShieldCheck, CreditCard } from 'lucide-react';
 
 const DemoPaymentPage = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   
-  const { cartItems, paymentMethod } = useSelector((state) => state.cart);
-  const totalAmount = cartItems.reduce((acc, item) => acc + item.qty * item.price, 0);
+  const searchParams = new URLSearchParams(location.search);
+  const orderId = searchParams.get('orderId');
+
+  const { cartItems, paymentMethod: cartPaymentMethod } = useSelector((state) => state.cart);
+  const { order } = useSelector((state) => state.orders);
+  const { userInfo } = useSelector((state) => state.auth);
+  
+  const paymentMethod = orderId && order ? order.paymentMethod : cartPaymentMethod;
+  const totalAmount = orderId && order ? order.totalPrice : cartItems.reduce((acc, item) => acc + item.qty * item.price, 0);
 
   const handlePayment = (e) => {
     e.preventDefault();
@@ -18,12 +27,21 @@ const DemoPaymentPage = () => {
 
     // Simulate payment processing delay
     setTimeout(() => {
-      // Clear cart
-      dispatch(clearCart());
       setIsProcessing(false);
       
-      // Navigate to success page
-      navigate('/payment-success');
+      if (orderId) {
+        const paymentResult = {
+          id: `PAY-${Date.now()}`,
+          status: 'COMPLETED',
+          update_time: new Date().toISOString(),
+          email_address: userInfo ? userInfo.email : 'demo@example.com',
+        };
+        dispatch(payOrder({ orderId, paymentResult }));
+        navigate(`/order/${orderId}`);
+      } else {
+        dispatch(clearCart());
+        navigate('/payment-success');
+      }
     }, 2000);
   };
 

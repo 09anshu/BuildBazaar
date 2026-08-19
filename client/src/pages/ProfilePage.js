@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { toast } from 'react-toastify';
 import { User, Phone, MapPin, Mail, ShieldCheck } from 'lucide-react';
 
 const ProfilePage = () => {
@@ -33,7 +32,7 @@ const ProfilePage = () => {
           setPhone(data.phone || '');
           setAddress(data.address || { street: '', city: '', state: '', zipCode: '', country: '' });
         } catch (error) {
-          toast.error(error.response?.data?.message || error.message);
+          console.error(error.response?.data?.message || error.message);
         } finally {
           setLoading(false);
         }
@@ -54,7 +53,7 @@ const ProfilePage = () => {
       };
       await axios.put('/api/users/profile', { name, email, phone, address }, config);
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      console.error(error.response?.data?.message || error.message);
     } finally {
       setLoading(false);
     }

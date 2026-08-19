@@ -3,7 +3,6 @@ import socket from '../utils/socket';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { toast } from 'react-toastify';
 import * as XLSX from 'xlsx';
 import { fetchAdminOffers, createOffer, deleteOffer, updateOffer } from '../store/slices/offerSlice';
 import { listProducts } from '../store/slices/productSlice';
@@ -35,6 +34,7 @@ const SalesDashboard = () => {
   // Quote Modal State
   const [showQuoteModal, setShowQuoteModal] = useState(false);
   const [selectedQuoteId, setSelectedQuoteId] = useState(null);
+  const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   const [quotePrice, setQuotePrice] = useState('');
   const [quoteNotes, setQuoteNotes] = useState('');
   const [salesCounterLoading, setSalesCounterLoading] = useState(false);
@@ -106,7 +106,7 @@ const SalesDashboard = () => {
       const { data } = await axios.get('/api/orders/enquiries', config);
       setEnquiries(data);
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Error fetching quotes');
+      console.error(error.response?.data?.message || 'Error fetching quotes');
     } finally {
       setLoadingQuotes(false);
     }
@@ -119,7 +119,7 @@ const SalesDashboard = () => {
       const { data } = await axios.get('/api/orders/sales-closed', config);
       setLiveOrders(data);
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Error fetching live sheet');
+      console.error(error.response?.data?.message || 'Error fetching live sheet');
     } finally {
       setLoadingLiveSheet(false);
     }
@@ -132,7 +132,7 @@ const SalesDashboard = () => {
       const { data } = await axios.get('/api/orders/sales-history', config);
       setOrderHistory(data);
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Error fetching order history');
+      console.error(error.response?.data?.message || 'Error fetching order history');
     } finally {
       setLoadingHistory(false);
     }
@@ -141,7 +141,7 @@ const SalesDashboard = () => {
   const submitOfferHandler = (e) => {
     e.preventDefault();
     if (!offerTitle || !offerPercent) {
-      return toast.error('Please fill all required fields');
+      return console.error('Please fill all required fields');
     }
     dispatch(createOffer({
       title: offerTitle,
@@ -182,6 +182,7 @@ const SalesDashboard = () => {
   const handleOpenQuoteModal = (e, enq) => {
     e.stopPropagation();
     setSelectedQuoteId(enq._id);
+    setSelectedEnquiry(enq);
     setQuotePrice(enq.totalPrice || '');
     setQuoteNotes(enq.negotiationNotes || '');
     setShowQuoteModal(true);
@@ -208,13 +209,13 @@ const SalesDashboard = () => {
       fetchEnquiries();
       fetchOrderHistory();
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Error sending quote');
+      console.error(error.response?.data?.message || 'Error sending quote');
     }
   };
 
   const handleAcceptCounter = async (e, enq) => {
     e.stopPropagation();
-    if (!userInfo) return toast.error('Not authenticated');
+    if (!userInfo) return console.error('Not authenticated');
     setSalesCounterLoading(true);
     try {
       const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
@@ -223,7 +224,7 @@ const SalesDashboard = () => {
       fetchLiveSheet();
       fetchOrderHistory();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Error accepting counter');
+      console.error(err.response?.data?.message || 'Error accepting counter');
     } finally {
       setSalesCounterLoading(false);
     }
@@ -240,7 +241,7 @@ const SalesDashboard = () => {
       fetchEnquiries();
       fetchOrderHistory();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Error rejecting enquiry');
+      console.error(err.response?.data?.message || 'Error rejecting enquiry');
     } finally {
       setSalesCounterLoading(false);
     }
@@ -248,7 +249,7 @@ const SalesDashboard = () => {
 
   const handleDeclineCounter = async (e, enq) => {
     e.stopPropagation();
-    if (!userInfo) return toast.error('Not authenticated');
+    if (!userInfo) return console.error('Not authenticated');
     setSalesCounterLoading(true);
     try {
       const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
@@ -256,7 +257,7 @@ const SalesDashboard = () => {
       fetchEnquiries();
       fetchOrderHistory();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Error declining counter');
+      console.error(err.response?.data?.message || 'Error declining counter');
     } finally {
       setSalesCounterLoading(false);
     }
@@ -452,16 +453,25 @@ const SalesDashboard = () => {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {['pending', 'quoted', 'countered', 'accepted', 'rejected'].map(status => {
                   const colors = statusColors[status];
+                  const threeDaysAgo = new Date();
+                  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+                  
+                  const columnEnquiries = enquiries.filter(e => {
+                    if (e.enquiryStatus !== status) return false;
+                    if (['accepted', 'rejected'].includes(status) && new Date(e.updatedAt || e.createdAt) < threeDaysAgo) return false;
+                    return true;
+                  }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
                   return (
                     <div key={status} className={`${colors.bg} p-4 rounded-xl border ${colors.border} min-h-[450px]`}>
                       <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-200">
                         <span className={`h-2.5 w-2.5 rounded-full ${colors.dot}`}></span>
                         <h3 className={`font-bold text-sm uppercase tracking-wider ${colors.text}`}>{colors.label}</h3>
                         <span className={`ml-auto text-xs font-bold ${colors.text} bg-white px-2 py-0.5 rounded-full`}>
-                          {enquiries.filter(e => e.enquiryStatus === status).length}
+                          {columnEnquiries.length}
                         </span>
                       </div>
-                      {enquiries.filter(e => e.enquiryStatus === status).map(enq => (
+                      {columnEnquiries.map(enq => (
                         <div
                           key={enq._id}
                           className="bg-white p-4 rounded-lg mb-3 border border-gray-100 shadow-sm cursor-pointer hover:shadow-md transition-shadow"
@@ -537,7 +547,7 @@ const SalesDashboard = () => {
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50 sticky top-0 z-10">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quote #</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
@@ -849,6 +859,39 @@ const SalesDashboard = () => {
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
             <h2 className="text-xl font-bold mb-4">Provide Counter-Offer</h2>
+            {selectedEnquiry && selectedEnquiry.orderItems && (
+              <div className="mb-4">
+                <h3 className="text-sm font-bold text-gray-700 mb-2">Order Items</h3>
+                <ul className="text-sm text-gray-600 border border-gray-200 p-3 rounded-t-lg bg-white max-h-32 overflow-y-auto space-y-2">
+                  {selectedEnquiry.orderItems.map((item, idx) => (
+                    <li key={idx} className="flex justify-between items-start border-b border-gray-100 pb-2 last:border-0 last:pb-0">
+                      <span className="truncate pr-2 font-medium">{item.name} <span className="text-gray-500 font-normal">x{item.qty}</span></span>
+                      <span className="whitespace-nowrap font-bold text-gray-800">₹{(item.price * item.qty).toLocaleString('en-IN')}</span>
+                    </li>
+                  ))}
+                </ul>
+                {(() => {
+                  const itemsPrice = selectedEnquiry.orderItems.reduce((acc, item) => acc + item.price * item.qty, 0);
+                  const totalBags = selectedEnquiry.orderItems.reduce((acc, item) => {
+                    return item.name.toLowerCase().includes('bag') ? acc + item.qty : acc;
+                  }, 0);
+                  const shippingPrice = 1500 + (Math.ceil(totalBags / 50) * 500);
+                  const taxPrice = itemsPrice * 0.08;
+                  const estTotalPrice = itemsPrice + shippingPrice + taxPrice;
+                  return (
+                    <div className="bg-gray-50 border border-gray-200 border-t-0 rounded-b-lg p-3 text-xs space-y-1 text-gray-600">
+                      <div className="flex justify-between"><span>Items Subtotal:</span><span>₹{itemsPrice.toLocaleString('en-IN')}</span></div>
+                      <div className="flex justify-between"><span>Estimated Tax (8%):</span><span>₹{taxPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
+                      <div className="flex justify-between"><span>Freight Est.:</span><span>₹{shippingPrice.toLocaleString('en-IN')}</span></div>
+                      <div className="flex justify-between font-bold text-gray-800 border-t border-gray-200 pt-1 mt-1">
+                        <span>Standard Total:</span>
+                        <span>₹{estTotalPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
             <form onSubmit={submitQuoteHandler}>
               <div className="mb-4">
                 <label className="block text-sm font-bold text-gray-700 mb-1">Quote Price (₹)</label>

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
 import { createProductReview, listProductDetails, resetReviewResult } from '../store/slices/productSlice';
 import { Star } from 'lucide-react';
 import getImageUrl from '../utils/getImageUrl';
@@ -35,7 +34,7 @@ const ReviewProductPage = () => {
       navigate(`/product/${productId}`);
     }
     if (errorReview) {
-      toast.error(errorReview);
+      console.error(errorReview);
       dispatch(resetReviewResult());
     }
   }, [successReview, errorReview, navigate, productId, dispatch]);
@@ -43,7 +42,7 @@ const ReviewProductPage = () => {
   const submitHandler = (e) => {
     e.preventDefault();
     if (rating === 0) {
-      toast.error('Please select a rating');
+      console.error('Please select a rating');
       return;
     }
     dispatch(createProductReview({

@@ -2,8 +2,6 @@ import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import socket from './utils/socket';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import axios from 'axios';
 import { logout } from './store/slices/authSlice';
 
@@ -37,6 +35,8 @@ import InfoPage from './pages/InfoPage';
 import DemoPaymentPage from './pages/DemoPaymentPage';
 import PaymentSuccessPage from './pages/PaymentSuccessPage';
 
+
+import ContactPage from './pages/ContactPage';
 
 function App() {
   const { userInfo } = useSelector((state) => state.auth);
@@ -110,6 +110,7 @@ function App() {
             <Route path="/myorders" element={<MyOrdersPage />} />
             <Route path="/sales/dashboard" element={<SalesDashboard />} />
             <Route path="/support/dashboard" element={<SupportDashboard />} />
+            <Route path="/contact" element={<ContactPage />} />
 
             {/* Search, Category, and All Products routes */}
             <Route path="/all-products" element={<AllProductsPage />} />
@@ -121,7 +122,7 @@ function App() {
         </main>
         <Footer />
         <Chatbot />
-        <ToastContainer position="bottom-right" />
+        
       </div>
     </Router>
   );

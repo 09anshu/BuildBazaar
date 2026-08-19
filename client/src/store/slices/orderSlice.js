@@ -28,6 +28,33 @@ export const createOrder = createAsyncThunk(
   }
 );
 
+export const createEnquiry = createAsyncThunk(
+  'orders/createEnquiry',
+  async (enquiryData, { getState, rejectWithValue }) => {
+    try {
+      const {
+        auth: { userInfo },
+      } = getState();
+
+      const config = {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${userInfo.token}`,
+        },
+      };
+
+      const { data } = await axios.post('/api/orders/enquiry', enquiryData, config);
+      return data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response && error.response.data.message
+          ? error.response.data.message
+          : error.message
+      );
+    }
+  }
+);
+
 export const getOrderDetails = createAsyncThunk(
   'orders/details',
   async (id, { getState, rejectWithValue }) => {
@@ -111,6 +138,18 @@ const orderSlice = createSlice({
         state.order = action.payload;
       })
       .addCase(createOrder.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(createEnquiry.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(createEnquiry.fulfilled, (state, action) => {
+        state.loading = false;
+        state.success = true;
+        state.order = action.payload;
+      })
+      .addCase(createEnquiry.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })

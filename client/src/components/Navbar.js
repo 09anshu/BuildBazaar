@@ -24,7 +24,6 @@ import { saveShippingAddress } from '../store/slices/cartSlice';
 import NotificationDropdown from './NotificationDropdown';
 import AddToCartToast from './AddToCartToast';
 import socket from '../utils/socket';
-import { toast } from 'react-toastify';
 
 const Navbar = () => {
   const [keyword, setKeyword] = useState('');
@@ -174,24 +173,24 @@ const Navbar = () => {
     <header className="sticky top-0 z-50 text-white">
       <AddToCartToast show={showToast} count={cartCount} />
       {/* Top Nav */}
-      <div className="flex items-center gap-3 bg-[#000000] px-4 py-1 shadow-[0_4px_20px_-2px_rgba(255,255,255,0.1)]">
-        <div className="flex flex-grow items-center gap-6 sm:flex-initial sm:gap-10">
+      <div className="flex items-center gap-2 bg-[#000000] px-3 py-0.5 shadow-[0_4px_20px_-2px_rgba(255,255,255,0.1)]">
+        <div className="flex flex-grow items-center gap-4 sm:flex-initial sm:gap-6">
           <Link to="/" className="flex items-center">
-            <img src="/buildbazaarlogo.png" alt="BuildBazaar Logo" className="h-20 w-auto -my-4 object-contain" />
+            <img src="/buildbazaar.png" alt="BuildBazaar Logo" className="h-24 w-auto -my-5 object-contain" />
           </Link>
 
           <div className="relative hidden md:block" ref={locationPanelRef}>
             <button
               type="button"
               onClick={openLocationPanel}
-              className="flex min-h-14 items-center gap-3 rounded-sm border border-white/10 bg-[#111111] px-5 py-1 text-left text-sm text-white/90 transition-colors hover:border-[#ffffff]/50 hover:bg-[#444]"
+              className="flex min-h-10 items-center gap-2 rounded-sm border border-white/10 bg-[#111111] px-3 py-0.5 text-left text-xs text-white/90 transition-colors hover:border-[#ffffff]/50 hover:bg-[#444]"
             >
-              <MapPin className="h-6 w-6 shrink-0 text-[#ffffff]" />
+              <MapPin className="h-4 w-4 shrink-0 text-[#ffffff]" />
               <span className="leading-tight">
-                <span className="block text-xs uppercase tracking-[0.12em] text-white/55">Deliver to</span>
-                <span className="block max-w-[10rem] truncate text-base font-semibold text-white">{displayLocationLine}</span>
+                <span className="block text-[10px] uppercase tracking-[0.12em] text-white/55">Deliver to</span>
+                <span className="block max-w-[8rem] truncate text-sm font-semibold text-white">{displayLocationLine}</span>
               </span>
-              <ChevronDown className="h-5 w-5 text-white/65" />
+              <ChevronDown className="h-4 w-4 text-white/65" />
             </button>
 
             {isLocationOpen ? (
@@ -309,27 +308,27 @@ const Navbar = () => {
         {/* Search */}
         <form
           onSubmit={submitHandler}
-          className="hidden h-12 max-w-3xl w-full mx-auto cursor-pointer items-stretch overflow-hidden rounded-sm border border-white/10 bg-white shadow-[0_4px_18px_rgba(0,0,0,0.08)] sm:flex"
+          className="hidden h-9 max-w-2xl w-full mx-auto cursor-pointer items-stretch overflow-hidden rounded-sm border border-white/10 bg-white shadow-[0_4px_18px_rgba(0,0,0,0.08)] sm:flex"
         >
           <input
             type="text"
-            className="h-full flex-grow bg-white px-5 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none"
+            className="h-full flex-grow bg-white px-4 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none"
             placeholder="Search for materials, machinery, tools..."
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
           />
-          <button type="submit" className="flex h-full items-center justify-center bg-[#111111] px-6 text-white transition-colors hover:bg-[#444]">
-            <Search className="h-6 w-6" />
+          <button type="submit" className="flex h-full items-center justify-center bg-[#111111] px-4 text-white transition-colors hover:bg-[#444]">
+            <Search className="h-5 w-5" />
           </button>
         </form>
 
         {/* Right Nav */}
-        <div className="mx-5 flex items-center whitespace-nowrap text-sm text-white space-x-6 md:space-x-10">
+        <div className="mr-3 flex items-center whitespace-nowrap text-xs text-white space-x-3 md:space-x-5 -translate-x-4">
           {userInfo ? (
             <div className="relative group cursor-pointer link">
-              <p className="font-extrabold md:text-xl flex items-center tracking-wide">
+              <p className="font-extrabold md:text-base flex items-center tracking-wide">
                 Hello, {userInfo.name}
-                <User className="h-6 w-6 ml-2" />
+                <User className="h-5 w-5 ml-1.5" />
               </p>
               <div className="absolute top-full right-0 z-50 hidden w-48 group-hover:block pt-2">
                 <div className="rounded-md bg-white py-2 text-black shadow-lg">
@@ -385,11 +384,11 @@ const Navbar = () => {
 
           <Link
             to="/cart"
-            className="relative flex items-center gap-3 bg-[#111111] px-6 py-1 rounded-sm hover:bg-[#222222] transition-colors"
+            className="relative flex items-center gap-2 bg-[#111111] px-4 py-0.5 rounded-sm hover:bg-[#222222] transition-colors"
           >
-            <ShoppingCart className="h-6 w-6 text-white" />
-            <span className="hidden md:inline font-extrabold text-white text-lg tracking-wide">CART</span>
-            <span className={`absolute -top-3 -right-3 bg-[#f5a623] text-black text-xs font-bold min-w-[28px] h-[28px] px-1 flex items-center justify-center rounded-full shadow-sm transition-transform duration-150 ${bumpCart ? 'scale-[1.35]' : 'scale-100'}`}>
+            <ShoppingCart className="h-5 w-5 text-white" />
+            <span className="hidden md:inline font-extrabold text-white text-sm tracking-wide">CART</span>
+            <span className={`absolute -top-2 -right-2 text-white text-[11px] font-bold min-w-[20px] h-[20px] px-0.5 flex items-center justify-center rounded-full transition-transform duration-150 ${bumpCart ? 'scale-[1.35]' : 'scale-100'}`}>
               {cartCount}
             </span>
           </Link>
@@ -397,9 +396,9 @@ const Navbar = () => {
       </div>
 
       {/* Bottom Nav */}
-      <div className="flex items-center gap-2 overflow-x-auto border-t border-white/30 bg-[#000000] px-4 py-2 text-base text-white">
+      <div className="flex items-center gap-1.5 overflow-x-auto border-t border-white/30 bg-[#000000] px-3 py-2 text-sm text-white">
         <Link to="/all-products" className="link flex items-center font-bold text-white/90">
-          <Menu className="h-6 w-6 mr-1" />
+          <Menu className="h-7 w-7 mr-0.5" />
           All
         </Link>
         {categoryTabs.map((category) => {
@@ -410,12 +409,12 @@ const Navbar = () => {
             <Link
               key={category.label}
               to={category.to}
-              className={`relative inline-flex items-center gap-2 rounded-full px-3 py-2 font-semibold transition-all duration-200 whitespace-nowrap ${isActive
+              className={`relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-all duration-200 whitespace-nowrap ${isActive
                 ? 'bg-[#ffffff] text-slate-950 shadow-md shadow-[#ffffff]/25'
                 : 'text-white/70 hover:bg-white/10 hover:text-white'
                 }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-6 w-6" />
               <span>{category.label}</span>
             </Link>
           );

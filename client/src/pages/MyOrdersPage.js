@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { toast } from 'react-toastify';
 import socket from '../utils/socket';
 import { Package, ChevronRight, ShoppingBag, XCircle, Clock, CheckCircle2, AlertTriangle } from 'lucide-react';
 import getImageUrl from '../utils/getImageUrl';
@@ -35,7 +34,7 @@ const MyOrdersPage = () => {
       const { data } = await axios.get('/api/orders/myorders', config);
       setOrders(data);
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      console.error(error.response?.data?.message || error.message);
     } finally {
       setLoading(false);
     }
@@ -73,7 +72,7 @@ const MyOrdersPage = () => {
         fetchOrders();
         // Show specific toast based on enquiryStatus
         if (updatedOrder.enquiryStatus === 'rejected') {
-          toast.error('Your enquiry has been declined by sales.');
+          console.error('Your enquiry has been declined by sales.');
         } else if (updatedOrder.enquiryStatus === 'accepted') {
         }
       }
@@ -96,7 +95,7 @@ const MyOrdersPage = () => {
       await axios.put(`/api/orders/${orderId}/accept-quote`, {}, config);
       fetchOrders();
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Unable to accept this quote right now. Please refresh and try again.');
+      console.error(error.response?.data?.message || 'Unable to accept this quote right now. Please refresh and try again.');
     }
   };
 
@@ -109,7 +108,7 @@ const MyOrdersPage = () => {
   const submitReturnRequest = async (e) => {
     e.preventDefault();
     if (!returnReason.trim()) {
-      toast.error('Please provide a reason for return');
+      console.error('Please provide a reason for return');
       return;
     }
 
@@ -146,7 +145,7 @@ const MyOrdersPage = () => {
         return order;
       }));
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      console.error(error.response?.data?.message || error.message);
     } finally {
       setReturnLoading(false);
     }
@@ -208,6 +207,16 @@ const MyOrdersPage = () => {
     }
 
     // Standard order
+    if (!order.isPaid) {
+      return {
+        dotColor: 'bg-yellow-500',
+        title: 'Payment Pending',
+        headerLabel: 'Order Pending Payment',
+        icon: AlertTriangle,
+        iconColor: 'text-yellow-600',
+      };
+    }
+
     return {
       dotColor: order.isDelivered ? 'bg-green-500' : 'bg-orange-500',
       title: order.isDelivered ? 'Delivered' : 'Arriving Soon',
@@ -243,7 +252,7 @@ const MyOrdersPage = () => {
           </div>
         ) : (
           <div className="space-y-6">
-            {orders.map((order) => {
+            {[...orders].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map((order) => {
               const display = getOrderDisplay(order);
               const isRejected = order.orderType === 'enquiry' && order.enquiryStatus === 'rejected';
 
@@ -334,17 +343,26 @@ const MyOrdersPage = () => {
                                     </button>
                                   )
                                 ) : (
-                                  <>
+                                  !order.isPaid ? (
                                     <button
-                                      onClick={() => navigate(`/product/${item.product}`)}
-                                      className="bg-amazon_yellow text-black text-xs font-bold py-2 px-4 rounded-md hover:bg-yellow-500 shadow-sm"
+                                      onClick={() => navigate(`/order/${order._id}`)}
+                                      className="bg-[#f5a623] hover:bg-yellow-500 text-black text-xs font-bold py-2 px-4 rounded-md shadow-sm"
                                     >
-                                      Buy it again
+                                      Complete Payment
                                     </button>
-                                    <button className="bg-white border border-gray-300 text-black text-xs font-bold py-2 px-4 rounded-md hover:bg-gray-50 shadow-sm">
-                                      Track package
-                                    </button>
-                                  </>
+                                  ) : (
+                                    <>
+                                      <button
+                                        onClick={() => navigate(`/product/${item.product}`)}
+                                        className="bg-amazon_yellow text-black text-xs font-bold py-2 px-4 rounded-md hover:bg-yellow-500 shadow-sm"
+                                      >
+                                        Buy it again
+                                      </button>
+                                      <button className="bg-white border border-gray-300 text-black text-xs font-bold py-2 px-4 rounded-md hover:bg-gray-50 shadow-sm">
+                                        Track package
+                                      </button>
+                                    </>
+                                  )
                                 )}
                               </div>
                             </div>
@@ -487,7 +505,7 @@ const MyOrdersPage = () => {
                 setCounterPrice('');
                 setCounterNotes('');
               } catch (err) {
-                toast.error(err.response?.data?.message || 'Error proposing counter');
+                console.error(err.response?.data?.message || 'Error proposing counter');
               } finally {
                 setCounterLoading(false);
               }

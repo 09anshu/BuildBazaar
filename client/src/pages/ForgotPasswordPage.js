@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import axios from 'axios';
 
 const ForgotPasswordPage = () => {
@@ -17,7 +16,7 @@ const ForgotPasswordPage = () => {
             const { data } = await axios.post('/api/users/forgot-password', { email: email.trim().toLowerCase() });
             setResetUrl(`${window.location.origin}/reset-password/${data.resetToken}`);
         } catch (error) {
-            toast.error(
+            console.error(
                 error.response?.data?.message || 'Unable to start password reset. Please check the email and try again.'
             );
         } finally {

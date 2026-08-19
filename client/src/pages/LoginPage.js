@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { clearAuthError, login } from '../store/slices/authSlice';
-import { toast } from 'react-toastify';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -32,7 +31,7 @@ const LoginPage = () => {
       await dispatch(login({ email, password })).unwrap();
       navigate(redirect);
     } catch (err) {
-      toast.error(err || 'Unable to sign in. Please check your credentials.');
+      console.error(err || 'Unable to sign in. Please check your credentials.');
     }
   };
 

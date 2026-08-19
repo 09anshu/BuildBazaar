@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import axios from 'axios';
 
 const ResetPasswordPage = () => {
@@ -14,7 +13,7 @@ const ResetPasswordPage = () => {
         e.preventDefault();
 
         if (password !== confirmPassword) {
-            toast.error('Passwords do not match');
+            console.error('Passwords do not match');
             return;
         }
 
@@ -24,7 +23,7 @@ const ResetPasswordPage = () => {
             await axios.put(`/api/users/reset-password/${token}`, { password });
             navigate('/login');
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Reset link is invalid or expired.');
+            console.error(error.response?.data?.message || 'Reset link is invalid or expired.');
         } finally {
             setLoading(false);
         }

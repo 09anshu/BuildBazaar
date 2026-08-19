@@ -20,7 +20,6 @@ import {
   User,
   XCircle
 } from 'lucide-react';
-import { toast } from 'react-toastify';
 import getImageUrl from '../utils/getImageUrl';
 
 const ProductPage = () => {
@@ -56,13 +55,14 @@ const ProductPage = () => {
       countInStock: product.countInStock,
       qty,
     }));
+    console.log('Item added to cart!');
     navigate('/cart');
   };
 
   const submitEnquiryHandler = async (e) => {
     e.preventDefault();
     if (!userInfo) {
-      toast.error('Please login to request a quote');
+      console.error('Please login to request a quote');
       navigate('/login');
       return;
     }
@@ -87,7 +87,7 @@ const ProductPage = () => {
       setEnquiryQty('');
       setEnquiryNotes('');
     } catch (err) {
-      toast.error(err.response?.data?.message || err.message);
+      console.error(err.response?.data?.message || err.message);
     } finally {
       setEnquiryLoading(false);
     }

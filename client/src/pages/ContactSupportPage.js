@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { toast } from 'react-toastify';
 import { Send, MessageSquare, ChevronDown, ChevronUp, Plus, ArrowLeft, CheckCircle, Clock, AlertCircle, BookOpen } from 'lucide-react';
 
 const ContactSupportPage = () => {
@@ -41,7 +40,7 @@ const ContactSupportPage = () => {
       const res = await axios.get('/api/tickets/my-tickets', config());
       setTickets(res.data);
     } catch (error) {
-      toast.error('Error fetching tickets');
+      console.error('Error fetching tickets');
     } finally {
       setLoading(false);
     }
@@ -69,7 +68,7 @@ const ContactSupportPage = () => {
   const handleSubmitTicket = async (e) => {
     e.preventDefault();
     if (!subject.trim() || !description.trim()) {
-      toast.error('Please fill in all fields');
+      console.error('Please fill in all fields');
       return;
     }
     try {
@@ -80,7 +79,7 @@ const ContactSupportPage = () => {
       setShowNewForm(false);
       fetchMyTickets();
     } catch (error) {
-      toast.error('Error submitting ticket');
+      console.error('Error submitting ticket');
     }
   };
 
@@ -91,7 +90,7 @@ const ContactSupportPage = () => {
       setReplyContent('');
       fetchMyTickets();
     } catch (error) {
-      toast.error('Error sending reply');
+      console.error('Error sending reply');
     }
   };
 

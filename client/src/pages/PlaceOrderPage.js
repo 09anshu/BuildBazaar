@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { createOrder, resetOrder } from '../store/slices/orderSlice';
 import { clearCart } from '../store/slices/cartSlice';
-import { toast } from 'react-toastify';
 import getImageUrl from '../utils/getImageUrl';
 
 const PlaceOrderPage = () => {
@@ -34,8 +33,14 @@ const PlaceOrderPage = () => {
   }
   const discountPrice = addDecimals(discountAmount);
 
-  const shippingPrice = addDecimals(itemsPrice - discountPrice > 5000 ? 0 : 500);
-  const taxPrice = addDecimals(Number((0.18 * (itemsPrice - discountPrice)).toFixed(2)));
+  const totalBags = cart.cartItems.reduce((acc, item) => {
+    return item.name.toLowerCase().includes('bag') ? acc + item.qty : acc;
+  }, 0);
+  const bagFreight = Math.ceil(totalBags / 50) * 500;
+  const baseFreight = 1500;
+  
+  const shippingPrice = addDecimals(baseFreight + bagFreight);
+  const taxPrice = addDecimals(Number((0.08 * (itemsPrice - discountPrice)).toFixed(2)));
   const totalPrice = (
     Number(itemsPrice) -
     Number(discountPrice) +
@@ -50,7 +55,7 @@ const PlaceOrderPage = () => {
       dispatch(clearCart());
     }
     if (error) {
-      toast.error(error);
+      console.error(error);
     }
   }, [navigate, success, order, error, dispatch]);
 

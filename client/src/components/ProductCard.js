@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Star, ArrowRight } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../store/slices/cartSlice';
-import { toast } from 'react-toastify';
 import getImageUrl from '../utils/getImageUrl';
 
 const ProductCard = ({ product }) => {

@@ -6,6 +6,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
 const connectDB = require('./config/db');
+const { startCronJobs } = require('./utils/cronJobs');
 
 // Route files
 const userRoutes = require('./routes/userRoutes');
@@ -22,6 +23,7 @@ const chatSessionRoutes = require('./routes/chatSessionRoutes');
 dotenv.config();
 
 connectDB();
+startCronJobs();
 
 const app = express();
 

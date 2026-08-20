@@ -298,7 +298,7 @@ const HomePage = () => {
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">Featured deals</p>
-              <h2 className="text-3xl font-black text-gray-900">Top offers for active project sites</h2>
+              <h2 className="text-3xl font-black text-gray-900">Top offers on building essentials</h2>
             </div>
             <Link to="/category/Machinery" className="text-sm font-semibold text-blue-700 hover:underline">
               View all deals

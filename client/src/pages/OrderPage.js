@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { getOrderDetails, payOrder } from '../store/slices/orderSlice';
-import { ArrowLeft, MessageSquare, CheckCircle2, Truck, Info, CreditCard, AlertCircle, Package, Lock, Clock, AlertTriangle, XCircle, Edit2, Save, X } from 'lucide-react';
+import { ArrowLeft, MessageSquare, CheckCircle2, Truck, Info, CreditCard, AlertCircle, Package, Lock, Clock, AlertTriangle, XCircle, Edit2, Save, X, FileText } from 'lucide-react';
 import axios from 'axios';
 import getImageUrl from '../utils/getImageUrl';
 
@@ -228,6 +228,18 @@ const OrderPage = () => {
                       {order.shippingAddress.city}, {order.shippingAddress.postalCode}<br />
                       {order.shippingAddress.country}
                     </p>
+                  </div>
+                </div>
+              )}
+              
+              {order.customNotes && (
+                <div className="mb-6 pt-4 border-t border-slate-100">
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                    <FileText className="h-4 w-4 text-[#1E293B]" />
+                    Delivery Instructions / PO Reference
+                  </label>
+                  <div className="bg-slate-50 border border-slate-200 rounded p-3.5 text-sm text-slate-800 font-mono whitespace-pre-wrap">
+                    {order.customNotes}
                   </div>
                 </div>
               )}

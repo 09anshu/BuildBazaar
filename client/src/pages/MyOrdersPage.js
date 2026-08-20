@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import socket from '../utils/socket';
-import { Package, ChevronRight, ShoppingBag, XCircle, Clock, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Package, ChevronRight, ShoppingBag, XCircle, Clock, CheckCircle2, AlertTriangle, FileText } from 'lucide-react';
 import getImageUrl from '../utils/getImageUrl';
 
 const MyOrdersPage = () => {
@@ -437,6 +437,17 @@ const MyOrdersPage = () => {
                             Propose Another
                           </button>
                           <p className="text-xs text-gray-500 self-center">Accepting will move this to a standard order.</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Delivery Instructions / PO Reference Banner */}
+                    {order.customNotes && (
+                      <div className="mt-5 p-3.5 bg-slate-50 border border-slate-200 rounded-lg flex items-start gap-2.5">
+                        <FileText className="h-4 w-4 text-slate-500 mt-0.5 flex-shrink-0" />
+                        <div className="text-xs">
+                          <span className="font-bold text-slate-700 uppercase tracking-wider mr-1.5">PO / Delivery Instructions:</span>
+                          <span className="text-slate-800 font-mono whitespace-pre-wrap">{order.customNotes}</span>
                         </div>
                       </div>
                     )}

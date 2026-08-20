@@ -1,29 +1,44 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { addToCart, removeFromCart, applyCoupon, removeCoupon, clearCart } from '../store/slices/cartSlice';
+import { addToCart, removeFromCart, applyCoupon, removeCoupon, clearCart, saveOrderNotes } from '../store/slices/cartSlice';
 import { validateCoupon } from '../store/slices/offerSlice';
 import { createEnquiry } from '../store/slices/orderSlice';
-import { Trash2, ChevronLeft, ShieldCheck, Tag } from 'lucide-react';
+import { Trash2, ChevronLeft, ShieldCheck, Tag, Check } from 'lucide-react';
 import getImageUrl from '../utils/getImageUrl';
 
 const CartPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { cartItems, appliedCoupon, shippingAddress, paymentMethod } = useSelector((state) => state.cart);
+  const { cartItems, appliedCoupon, shippingAddress, paymentMethod, orderNotes: cartOrderNotes } = useSelector((state) => state.cart);
   const { validatingCoupon } = useSelector((state) => state.offers);
   const { userInfo } = useSelector((state) => state.auth);
   
   const [couponCode, setCouponCode] = useState('');
-  const [orderNotes, setOrderNotes] = useState('');
+  const [orderNotes, setOrderNotes] = useState(cartOrderNotes || '');
   const [quoteError, setQuoteError] = useState('');
+  const [notesSaved, setNotesSaved] = useState(false);
+
+  const handleNotesChange = (val) => {
+    setOrderNotes(val);
+    dispatch(saveOrderNotes(val));
+    if (notesSaved) setNotesSaved(false);
+  };
+
+  const handleSaveNotes = (e) => {
+    e.preventDefault();
+    dispatch(saveOrderNotes(orderNotes));
+    setNotesSaved(true);
+    setTimeout(() => setNotesSaved(false), 2500);
+  };
 
   const removeFromCartHandler = (id) => {
     dispatch(removeFromCart(id));
   };
 
   const checkoutHandler = () => {
+    dispatch(saveOrderNotes(orderNotes));
     navigate('/login?redirect=/shipping');
   };
 
@@ -222,8 +237,34 @@ const CartPage = () => {
                   placeholder="Enter PO number, site contact, or specific delivery instructions..." 
                   rows="3"
                   value={orderNotes}
-                  onChange={(e) => setOrderNotes(e.target.value)}
+                  onChange={(e) => handleNotesChange(e.target.value)}
                 ></textarea>
+                <div className="flex items-center justify-between mt-2">
+                  <p className="text-xs text-on-surface-variant">
+                    Instructions & PO details will be saved with this order.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleSaveNotes}
+                    className={`text-xs font-bold uppercase tracking-wider py-2 px-5 rounded transition-all flex items-center gap-1.5 shadow-sm active:scale-95 ${
+                      notesSaved
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-[#0F172A] hover:bg-[#1E293B] text-white'
+                    }`}
+                  >
+                    {notesSaved ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        <span>Saved</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        <span>Save / OK</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </>
           )}

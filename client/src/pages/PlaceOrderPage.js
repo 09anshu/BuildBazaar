@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { createOrder, resetOrder } from '../store/slices/orderSlice';
 import { clearCart } from '../store/slices/cartSlice';
+import { FileText } from 'lucide-react';
 import getImageUrl from '../utils/getImageUrl';
 
 const PlaceOrderPage = () => {
@@ -70,6 +71,7 @@ const PlaceOrderPage = () => {
         taxPrice,
         totalPrice,
         discountCode: cart.appliedCoupon ? cart.appliedCoupon.discountCode : undefined,
+        customNotes: cart.orderNotes || '',
       })
     );
   };
@@ -101,6 +103,25 @@ const PlaceOrderPage = () => {
               <h2 className="text-xl font-bold mb-4">Payment Method</h2>
               <p className="text-sm text-gray-700">Method: {cart.paymentMethod}</p>
               <Link to="/payment" className="text-xs text-blue-600 hover:underline mt-2 inline-block">Edit</Link>
+            </div>
+
+            <div className="bg-white p-6 shadow-sm rounded-md border border-gray-300">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-xl font-bold flex items-center">
+                  <FileText className="h-5 w-5 text-slate-700 mr-2" />
+                  Delivery Instructions / PO Reference
+                </h2>
+                <Link to="/cart" className="text-xs text-blue-600 hover:underline">Edit in Cart</Link>
+              </div>
+              {cart.orderNotes ? (
+                <div className="bg-slate-50 border border-slate-200 rounded p-4 text-sm text-slate-800 font-mono whitespace-pre-wrap">
+                  {cart.orderNotes}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500 italic">
+                  No special delivery instructions or PO reference provided.
+                </p>
+              )}
             </div>
 
             <div className="bg-white p-6 shadow-sm rounded-md border border-gray-300">

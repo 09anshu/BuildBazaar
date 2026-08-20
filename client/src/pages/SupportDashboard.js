@@ -500,6 +500,14 @@ const SupportDashboard = () => {
                           {expandedOrder === order._id && (
                             <tr>
                               <td colSpan={7} className="bg-gray-50 px-6 py-4">
+                                {order.customNotes && (
+                                  <div className="mb-4 p-3 bg-amber-50/80 border border-amber-200 rounded-lg">
+                                    <p className="text-xs font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                                      <FileText className="h-3.5 w-3.5 text-amber-700" /> Delivery Instructions / PO Reference
+                                    </p>
+                                    <p className="text-xs text-slate-800 font-mono whitespace-pre-wrap">{order.customNotes}</p>
+                                  </div>
+                                )}
                                 <h4 className="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2"><Activity className="h-4 w-4" /> Order Timeline</h4>
                                 {orderTimeline.length > 0 ? (
                                   <div className="space-y-3 border-l-2 border-blue-200 pl-4">

@@ -19,7 +19,7 @@ const PaymentPage = () => {
   const submitHandler = (e) => {
     e.preventDefault();
     dispatch(savePaymentMethod(paymentMethod));
-    navigate('/demo-payment');
+    navigate('/placeorder');
   };
 
   return (

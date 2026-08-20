@@ -12,6 +12,10 @@ const appliedCouponFromStorage = localStorage.getItem('appliedCoupon')
   ? JSON.parse(localStorage.getItem('appliedCoupon'))
   : null;
 
+const orderNotesFromStorage = localStorage.getItem('orderNotes')
+  ? localStorage.getItem('orderNotes')
+  : '';
+
 const cartSlice = createSlice({
   name: 'cart',
   initialState: {
@@ -19,6 +23,7 @@ const cartSlice = createSlice({
     shippingAddress: shippingAddressFromStorage,
     paymentMethod: 'PayPal',
     appliedCoupon: appliedCouponFromStorage,
+    orderNotes: orderNotesFromStorage,
   },
   reducers: {
     addToCart: (state, action) => {
@@ -58,11 +63,17 @@ const cartSlice = createSlice({
     savePaymentMethod: (state, action) => {
       state.paymentMethod = action.payload;
     },
+    saveOrderNotes: (state, action) => {
+      state.orderNotes = action.payload;
+      localStorage.setItem('orderNotes', action.payload);
+    },
     clearCart: (state) => {
       state.cartItems = [];
       state.appliedCoupon = null;
+      state.orderNotes = '';
       localStorage.removeItem('cartItems');
       localStorage.removeItem('appliedCoupon');
+      localStorage.removeItem('orderNotes');
     },
     applyCoupon: (state, action) => {
       state.appliedCoupon = action.payload;
@@ -80,6 +91,7 @@ export const {
   removeFromCart,
   saveShippingAddress,
   savePaymentMethod,
+  saveOrderNotes,
   clearCart,
   applyCoupon,
   removeCoupon,

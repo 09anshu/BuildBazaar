@@ -14,6 +14,7 @@ const addOrderItems = async (req, res) => {
     taxPrice,
     shippingPrice,
     totalPrice,
+    customNotes,
   } = req.body;
 
   if (orderItems && orderItems.length === 0) {
@@ -29,6 +30,7 @@ const addOrderItems = async (req, res) => {
       taxPrice,
       shippingPrice,
       totalPrice,
+      customNotes: customNotes || '',
     });
 
     const createdOrder = await order.save();

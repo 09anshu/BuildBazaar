@@ -11,8 +11,9 @@ A modern, full-stack e-commerce web application for buying and selling construct
 | **Frontend**     | React 19, React Router DOM 7, Redux Toolkit, Tailwind CSS 3      |
 | **Backend**      | Node.js, Express 5, MongoDB, Mongoose 9                          |
 | **Auth**         | JWT (JSON Web Tokens), Bcrypt.js                                 |
-| **UI**           | Lucide React icons, Framer Motion, React Toastify                |
-| **File Uploads** | Multer                                                           |
+| **Real-Time**    | Socket.IO (Client & Server)                                      |
+| **UI & Styling** | Lucide React, Framer Motion, Tailwind Merge, clsx                                |
+| **Utilities**    | Axios, SheetJS (xlsx), Multer (File Uploads)                     |
 | **Dev Tools**    | Nodemon, Concurrently, Morgan (HTTP logger)                      |
 
 ---
@@ -56,10 +57,10 @@ A modern, full-stack e-commerce web application for buying and selling construct
 - Saved shipping addresses for checkout
 
 ### 🎨 Current UI Refresh
-- Sleek black and white navbar, squarer control edges, and compact account/cart buttons
-- Homepage hero with a full-width immersive background video, bold CTA buttons, and a four-panel feature strip beneath the banner
-- Live promo offer strip displayed above the homepage content, while product cards keep the simpler classic layout
-- Consistent high-contrast action buttons across the homepage and header controls
+- **Modernized Navbar:** Sleek black and white navbar with proportionately scaled-up logo and search controls for improved usability, paired with a custom `AddToCartToast` notification and animated cart badge.
+- **Immersive Hero Section:** Full-width background video with a dark translucent overlay (`bg-black/60`), bold glassmorphic CTA buttons (`backdrop-blur-md`), and a clean left-aligned layout.
+- **Refined Category Cards:** Custom designed category cards featuring un-rounded bottom edges, immersive bottom-aligned images, and vibrant `#C2410C` orange action links with dynamic hover states.
+- **Micro-interactions:** Consistent high-contrast action buttons, arrow-shift hover animations, and auto-dismissing popups create a premium, responsive feel.
 
 ---
 

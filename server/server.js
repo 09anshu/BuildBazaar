@@ -6,6 +6,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
 const connectDB = require('./config/db');
+const { getRedisClient } = require('./config/redis');
 const { startCronJobs } = require('./utils/cronJobs');
 
 // Route files
@@ -19,10 +20,12 @@ const ticketRoutes = require('./routes/ticketRoutes');
 const faqRoutes = require('./routes/faqRoutes');
 const activityLogRoutes = require('./routes/activityLogRoutes');
 const chatSessionRoutes = require('./routes/chatSessionRoutes');
+const cartRoutes = require('./routes/cartRoutes');
 
 dotenv.config();
 
 connectDB();
+getRedisClient();
 startCronJobs();
 
 const app = express();
@@ -45,6 +48,7 @@ app.use('/api/tickets', ticketRoutes);
 app.use('/api/faqs', faqRoutes);
 app.use('/api/activity-logs', activityLogRoutes);
 app.use('/api/chat-sessions', chatSessionRoutes);
+app.use('/api/cart', cartRoutes);
 
 app.use('/uploads', express.static(path.join(__dirname, '/uploads')));
 

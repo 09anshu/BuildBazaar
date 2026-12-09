@@ -1,5 +1,9 @@
 const asyncHandler = require('express-async-handler');
 const FAQ = require('../models/FAQ');
+const { getOrSetCache, invalidateCache } = require('../utils/cache');
+
+const FAQ_CACHE_KEY = 'faqs:published';
+const FAQ_CACHE_TTL = 600; // 10 minutes
 
 // @desc    Create a new FAQ
 // @route   POST /api/faqs
@@ -15,6 +19,7 @@ const createFAQ = asyncHandler(async (req, res) => {
   });
 
   const createdFAQ = await faq.save();
+  await invalidateCache(FAQ_CACHE_KEY);
   res.status(201).json(createdFAQ);
 });
 
@@ -22,7 +27,9 @@ const createFAQ = asyncHandler(async (req, res) => {
 // @route   GET /api/faqs
 // @access  Public
 const getFAQs = asyncHandler(async (req, res) => {
-  const faqs = await FAQ.find({ isPublished: true }).sort({ category: 1, createdAt: -1 });
+  const faqs = await getOrSetCache(FAQ_CACHE_KEY, FAQ_CACHE_TTL, async () =>
+    FAQ.find({ isPublished: true }).sort({ category: 1, createdAt: -1 }).lean()
+  );
   res.json(faqs);
 });
 
@@ -49,6 +56,7 @@ const updateFAQ = asyncHandler(async (req, res) => {
     }
 
     const updatedFAQ = await faq.save();
+    await invalidateCache(FAQ_CACHE_KEY);
     res.json(updatedFAQ);
   } else {
     res.status(404);
@@ -64,6 +72,7 @@ const deleteFAQ = asyncHandler(async (req, res) => {
 
   if (faq) {
     await FAQ.deleteOne({ _id: req.params.id });
+    await invalidateCache(FAQ_CACHE_KEY);
     res.json({ message: 'FAQ removed' });
   } else {
     res.status(404);

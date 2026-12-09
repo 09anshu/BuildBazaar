@@ -1,7 +1,7 @@
 # 🏗️ BuildBazaar — Technical Architecture Document
 
-> **Version:** 1.0  
-> **Last Updated:** August 2026  
+> **Version:** 1.1  
+> **Last Updated:** December 2026  
 > **Author:** BuildBazaar Engineering  
 > **Status:** Living Document
 
@@ -48,6 +48,8 @@ BuildBazaar is a **full-stack MERN monorepo** (MongoDB, Express 5, React 19, Nod
 | Node.js | Latest LTS | Runtime environment |
 | Express | 5.2.1 | Web framework with async route support |
 | Mongoose | 9.3.3 | MongoDB ODM for schema definition, validation, and queries |
+| IORedis | ^5.x | Redis client for API response caching, auth caching, and cart storage |
+| BullMQ | ^5.x | Redis-backed delayed job queue & worker for 10h order auto-cancellation |
 | Socket.IO | 4.8.3 | Bidirectional real-time WebSocket communication |
 | JSON Web Token | 9.0.3 | Stateless authentication tokens (30-day expiry) |
 | bcryptjs | 3.0.3 | Password hashing (salt rounds: 10) |
@@ -95,7 +97,8 @@ construction_equip/
 │   ├── server.js                    # Express + Socket.IO entry point
 │   ├── seed.js                      # Database seeder script
 │   ├── config/
-│   │   └── db.js                    # MongoDB connection (Mongoose)
+│   │   ├── db.js                    # MongoDB connection (Mongoose)
+│   │   └── redis.js                 # Redis (ioredis) + BullMQ connection helpers
 │   ├── models/                      # Mongoose schemas (9 models)
 │   │   ├── User.js                  # User schema (5 roles)
 │   │   ├── Product.js               # Product + Review + WholesaleTier schemas
@@ -106,7 +109,8 @@ construction_equip/
 │   │   ├── FAQ.js                   # FAQ/Knowledge base schema
 │   │   ├── ChatSession.js           # Live chat session schema
 │   │   └── ActivityLog.js           # Audit trail schema
-│   ├── controllers/                 # Business logic (9 controllers)
+│   ├── controllers/                 # Business logic (10 controllers)
+│   │   ├── cartController.js        # Redis-backed, server-validated cart CRUD
 │   │   ├── userController.js        # Auth, profile, user CRUD
 │   │   ├── productController.js     # Products, reviews, recommendations
 │   │   ├── orderController.js       # Orders, enquiries, negotiation, refunds
@@ -116,7 +120,10 @@ construction_equip/
 │   │   ├── faqController.js         # FAQ management
 │   │   ├── chatSessionController.js # Live chat lifecycle
 │   │   └── activityLogController.js # Activity logging + retrieval
-│   ├── routes/                      # Express route definitions (10 files)
+│   ├── routes/                      # Express route definitions (11 files)
+│   ├── utils/
+│   │   ├── cache.js                 # Cache-aside helpers & pattern invalidation
+│   │   └── cronJobs.js              # BullMQ order auto-cancel queue + hourly fallback sweep
 │   ├── middleware/
 │   │   └── authMiddleware.js        # JWT protect + 7 role-based guards
 │   ├── scripts/
@@ -227,10 +234,11 @@ erDiagram
 
 ### 4.3 API Layer
 
-The API exposes **75 endpoints** across **10 resource modules**:
+The API exposes **81 endpoints** across **11 resource modules**:
 
 | Module | Base Path | # Endpoints | Key Operations |
 |--------|-----------|-------------|----------------|
+| Cart | `/api/cart` | 6 | Get/hydrate Redis cart, upsert/remove items, meta sync, clear, guest merge |
 | Users | `/api/users` | 11 | Register, login, profile CRUD, admin user management, password reset |
 | Products | `/api/products` | 9 | Product CRUD, search, pagination, reviews, recommendations |
 | Orders | `/api/orders` | 22 | Standard orders, enquiries, negotiation pipeline, cancellations, refunds |
@@ -320,7 +328,7 @@ index.js
 |-------|-----------|-------------|-------------|
 | `authSlice` | `userInfo`, `loading`, `error` | `login`, `register` | localStorage (`userInfo`) |
 | `productSlice` | `products`, `product`, `page`, `pages` | `listProducts`, `listProductDetails`, `createProductReview` | — |
-| `cartSlice` | `cartItems`, `shippingAddress`, `paymentMethod`, `appliedCoupon` | — (sync reducers only) | localStorage (`cartItems`, `shippingAddress`, `appliedCoupon`) |
+| `cartSlice` | `cartItems`, `shippingAddress`, `paymentMethod`, `appliedCoupon`, `orderNotes`, `warnings` | `fetchServerCart`, `mergeServerCart`, `addToCart`, `removeFromCart`, `saveShippingAddress`, `savePaymentMethod`, `saveOrderNotes`, `applyCoupon`, `removeCoupon`, `clearCart` | localStorage (guest) + Redis `/api/cart` (authenticated) |
 | `orderSlice` | `order`, `loading`, `success`, `error` | `createOrder`, `getOrderDetails`, `payOrder` | — |
 | `notificationSlice` | `items`, `unreadCount`, `loading` | `fetchNotifications`, `fetchUnreadCount`, `markNotificationRead`, `markAllNotificationsRead` | — (clears on logout) |
 | `offerSlice` | `offers`, `productOffers`, `validatedCoupon` | `fetchOffers`, `fetchAdminOffers`, `createOffer`, `updateOffer`, `deleteOffer`, `fetchProductOffers`, `validateCoupon` | — |
@@ -383,6 +391,8 @@ npm run prod  (server)   → Runs node server.js
 | `JWT_SECRET` | — | Yes | JWT signing secret key |
 | `NODE_ENV` | `development` | No | Environment mode |
 | `CLIENT_ORIGIN` | `http://localhost:3000` | No | CORS origin for Socket.IO |
+| `REDIS_URL` | `redis://127.0.0.1:6379` | No | Redis connection string for caching, auth cache, cart, and BullMQ |
+| `REDIS_ENABLED` | `true` | No | Set to `false` to disable Redis and use MongoDB/in-memory fallbacks |
 
 ---
 

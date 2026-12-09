@@ -1,6 +1,7 @@
 const Order = require('../models/Order');
 const { createNotification } = require('./notificationController');
 const { logActivity } = require('./activityLogController');
+const { scheduleOrderAutoCancel, cancelScheduledAutoCancel } = require('../utils/cronJobs');
 
 // @desc    Create new order
 // @route   POST /api/orders
@@ -34,6 +35,7 @@ const addOrderItems = async (req, res) => {
     });
 
     const createdOrder = await order.save();
+    await scheduleOrderAutoCancel(createdOrder._id);
 
     try {
       await createNotification(req.user._id, {
@@ -83,6 +85,7 @@ const updateOrderToPaid = async (req, res) => {
     };
 
     const updatedOrder = await order.save();
+    await cancelScheduledAutoCancel(updatedOrder._id);
 
     try {
       await createNotification(order.user, {
@@ -309,6 +312,7 @@ const acceptQuote = async (req, res) => {
     }
 
     const updatedOrder = await order.save();
+    await scheduleOrderAutoCancel(updatedOrder._id);
 
     // Notify sales room and the user in real-time
     try {
@@ -459,6 +463,7 @@ const acceptCounterBySales = async (req, res) => {
   }
 
   const updatedOrder = await order.save();
+  await scheduleOrderAutoCancel(updatedOrder._id);
 
   try {
     await createNotification(order.user, {
@@ -627,6 +632,7 @@ const cancelOrder = async (req, res) => {
   order.cancelledBy = req.user._id;
 
   const updatedOrder = await order.save();
+  await cancelScheduledAutoCancel(updatedOrder._id);
 
   // Log activity
   await logActivity({

@@ -1,7 +1,7 @@
 # 🎫 BuildBazaar — Feature Ticket List
 
-> **Version:** 1.0  
-> **Last Updated:** August 2026  
+> **Version:** 1.1  
+> **Last Updated:** December 2026  
 > **Author:** BuildBazaar Engineering  
 > **Status:** Living Document — Tracks all implemented features and future enhancements
 
@@ -33,7 +33,7 @@ Each feature ticket follows this format:
 | BB-007 | User Deletion | P0 | ✅ Done | Admin can delete user accounts | `DashboardPage.js`, `userController.js` |
 | BB-008 | Global 401 Interceptor | P1 | ✅ Done | Axios interceptor automatically logs user out on expired/invalid JWT | `App.js` |
 | BB-009 | CLI Role Promotion Script | P2 | ✅ Done | `node scripts/promoteUser.js <email> <role>` for direct DB role assignment | `scripts/promoteUser.js` |
-| BB-010 | Case-Insensitive Email Login | P1 | ✅ Done | Regex-based case-insensitive email lookup across all auth operations | `userController.js` |
+| BB-011 | Auth Middleware User Caching | P1 | ✅ Done | Redis cache-aside (`user:auth:<id>`, 15m TTL) in `protect` with invalidation on profile/role/password/delete | `authMiddleware.js`, `userController.js`, `cache.js` |
 
 ---
 
@@ -53,7 +53,7 @@ Each feature ticket follows this format:
 | BB-110 | Top Rated Products | P1 | ✅ Done | API endpoint for top 3 rated products | `productController.js` |
 | BB-111 | Seller Ownership Enforcement | P1 | ✅ Done | Sellers can only edit/delete their own products; admin can override | `productController.js` |
 | BB-112 | Product Image Upload | P0 | ✅ Done | Multer-based image upload with extension + MIME type validation (jpg/jpeg/png) | `uploadRoutes.js`, `DashboardPage.js` |
-| BB-113 | Featured Products | P1 | ✅ Done | `isFeatured` flag on products for homepage highlighting | `Product.js`, `HomePage.js` |
+| BB-114 | Public API Response Caching | P1 | ✅ Done | Redis cache-aside for products, offers, and FAQs with automatic write invalidation | `productController.js`, `offerController.js`, `faqController.js`, `cache.js` |
 
 ---
 
@@ -62,7 +62,7 @@ Each feature ticket follows this format:
 | ID | Title | Priority | Status | Description | Key Files |
 |----|-------|----------|--------|-------------|-----------|
 | BB-201 | Shopping Cart | P0 | ✅ Done | Add/remove items, quantity adjustment with wholesale tier price recalculation | `CartPage.js`, `cartSlice.js` |
-| BB-202 | Cart Persistence | P0 | ✅ Done | Cart items persisted to localStorage across browser sessions | `cartSlice.js` |
+| BB-202 | Cart Persistence & Sync | P0 | ✅ Done | Guest `localStorage` persistence + Redis cross-device cart sync, guest merge on login, and server-side price/stock/coupon validation | `cartSlice.js`, `cartController.js`, `cartRoutes.js`, `App.js` |
 | BB-203 | Multi-Step Checkout | P0 | ✅ Done | Cart → Shipping → Payment → Review → Place Order sequential flow | Checkout page components |
 | BB-204 | Shipping Address Form | P0 | ✅ Done | Address input with pre-fill from saved address, GPS capture option | `ShippingPage.js` |
 | BB-205 | Payment Method Selection | P0 | ✅ Done | Payment method selector (saved in Redux) | `PaymentPage.js` |
@@ -88,7 +88,7 @@ Each feature ticket follows this format:
 | BB-307 | Refund Processing | P0 | ✅ Done | Configurable refund amount and status, activity logging, notification | `orderController.js`, `SupportDashboard.js` |
 | BB-308 | Shipping Address Update | P1 | ✅ Done | Support/admin can update shipping address pre-delivery, old/new address logged | `orderController.js`, `SupportDashboard.js` |
 | BB-309 | Item Return Requests | P1 | ✅ Done | Per-item return request with reason and status tracking | `OrderPage.js`, `orderController.js` |
-| BB-310 | Order Timeline | P2 | ✅ Done | Expandable order timeline showing all status changes | `SupportDashboard.js` |
+| BB-311 | BullMQ Order Auto-Cancel | P1 | ✅ Done | Redis-backed BullMQ delayed jobs (10h timeout) replacing `setInterval` with hourly fallback sweep | `cronJobs.js`, `orderController.js`, `redis.js` |
 
 ---
 

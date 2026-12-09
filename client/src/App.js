@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import socket from './utils/socket';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import axios from 'axios';
 import { logout } from './store/slices/authSlice';
+import { fetchServerCart, mergeServerCart } from './store/slices/cartSlice';
 
 
 // Components
@@ -41,6 +42,21 @@ import ContactPage from './pages/ContactPage';
 function App() {
   const { userInfo } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
+  const prevUserIdRef = useRef(userInfo?._id || null);
+
+  useEffect(() => {
+    const currentUserId = userInfo?._id || null;
+    if (userInfo?.token) {
+      if (prevUserIdRef.current === null && currentUserId) {
+        // User just logged in: merge any guest localStorage cart into Redis cart
+        dispatch(mergeServerCart());
+      } else {
+        // Initial load while already logged in: hydrate cross-device Redis cart
+        dispatch(fetchServerCart());
+      }
+    }
+    prevUserIdRef.current = currentUserId;
+  }, [userInfo, dispatch]);
 
   useEffect(() => {
     // Add global Axios interceptor for 401 Unauthorized

@@ -1,5 +1,14 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getOrSetCache, invalidateCache } = require('../utils/cache');
+
+const USER_AUTH_CACHE_TTL = 900; // 15 minutes
+
+const invalidateUserAuthCache = async (userId) => {
+  if (userId) {
+    await invalidateCache(`user:auth:${userId}`);
+  }
+};
 
 const protect = async (req, res, next) => {
   let token;
@@ -12,7 +21,16 @@ const protect = async (req, res, next) => {
       token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-      req.user = await User.findById(decoded.id).select('-password');
+      req.user = await getOrSetCache(
+        `user:auth:${decoded.id}`,
+        USER_AUTH_CACHE_TTL,
+        async () => User.findById(decoded.id).select('-password').lean()
+      );
+
+      if (!req.user) {
+        return res.status(401).json({ message: 'Not authorized, user not found' });
+      }
+
       return next();
     } catch (error) {
       console.error(error);
@@ -74,4 +92,4 @@ const staff = (req, res, next) => {
   }
 };
 
-module.exports = { protect, admin, seller, sales, support, supportOrAdmin, staff };
+module.exports = { protect, admin, seller, sales, support, supportOrAdmin, staff, invalidateUserAuthCache };

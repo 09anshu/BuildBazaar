@@ -1,4 +1,19 @@
 const Product = require('../models/Product');
+const { getOrSetCache, invalidateCache, invalidatePattern } = require('../utils/cache');
+
+const PRODUCT_CACHE_TTL = 300; // 5 minutes
+
+const invalidateProductCaches = async (productId) => {
+  const keys = ['products:top'];
+  if (productId) {
+    keys.push(`products:detail:${productId}`, `products:recs:${productId}`);
+  }
+  await Promise.all([
+    invalidateCache(...keys),
+    invalidatePattern('products:list:*'),
+    invalidatePattern('products:recs:*'),
+  ]);
+};
 
 // @desc    Fetch all products
 // @route   GET /api/products
@@ -6,33 +21,46 @@ const Product = require('../models/Product');
 const getProducts = async (req, res) => {
   const pageSize = Number(req.query.pageSize) || 12;
   const page = Number(req.query.pageNumber) || 1;
+  const rawKeyword = (req.query.keyword || '').trim();
+  const rawCategory = (req.query.category || '').trim();
 
-  const keyword = req.query.keyword
-    ? {
-        $or: [
-          { name: { $regex: req.query.keyword, $options: 'i' } },
-          { brand: { $regex: req.query.keyword, $options: 'i' } },
-          { category: { $regex: req.query.keyword, $options: 'i' } },
-          { description: { $regex: req.query.keyword, $options: 'i' } },
-        ],
-      }
-    : {};
+  const cacheKey = `products:list:ps=${pageSize}:p=${page}:cat=${encodeURIComponent(rawCategory)}:kw=${encodeURIComponent(rawKeyword.toLowerCase())}`;
 
-  const category = req.query.category ? { category: req.query.category } : {};
+  const result = await getOrSetCache(cacheKey, PRODUCT_CACHE_TTL, async () => {
+    const keyword = rawKeyword
+      ? {
+          $or: [
+            { name: { $regex: rawKeyword, $options: 'i' } },
+            { brand: { $regex: rawKeyword, $options: 'i' } },
+            { category: { $regex: rawKeyword, $options: 'i' } },
+            { description: { $regex: rawKeyword, $options: 'i' } },
+          ],
+        }
+      : {};
 
-  const count = await Product.countDocuments({ ...keyword, ...category });
-  const products = await Product.find({ ...keyword, ...category })
-    .limit(pageSize)
-    .skip(pageSize * (page - 1));
+    const category = rawCategory ? { category: rawCategory } : {};
 
-  res.json({ products, page, pages: Math.ceil(count / pageSize) });
+    const count = await Product.countDocuments({ ...keyword, ...category });
+    const products = await Product.find({ ...keyword, ...category })
+      .limit(pageSize)
+      .skip(pageSize * (page - 1))
+      .lean();
+
+    return { products, page, pages: Math.ceil(count / pageSize) };
+  });
+
+  res.json(result);
 };
 
 // @desc    Fetch single product
 // @route   GET /api/products/:id
 // @access  Public
 const getProductById = async (req, res) => {
-  const product = await Product.findById(req.params.id);
+  const product = await getOrSetCache(
+    `products:detail:${req.params.id}`,
+    PRODUCT_CACHE_TTL,
+    async () => Product.findById(req.params.id).lean()
+  );
 
   if (product) {
     res.json(product);
@@ -57,6 +85,7 @@ const deleteProduct = async (req, res) => {
     }
 
     await product.deleteOne();
+    await invalidateProductCaches(req.params.id);
     res.json({ message: 'Product removed' });
   } else {
     res.status(404).json({ message: 'Product not found' });
@@ -83,6 +112,7 @@ const createProduct = async (req, res) => {
   });
 
   const createdProduct = await product.save();
+  await invalidateProductCaches(createdProduct._id);
   res.status(201).json(createdProduct);
 };
 
@@ -113,6 +143,7 @@ const updateProduct = async (req, res) => {
     product.countInStock = countInStock || product.countInStock;
 
     const updatedProduct = await product.save();
+    await invalidateProductCaches(updatedProduct._id);
     res.json(updatedProduct);
   } else {
     res.status(404).json({ message: 'Product not found' });
@@ -153,6 +184,7 @@ const createProductReview = async (req, res) => {
       product.reviews.length;
 
     await product.save();
+    await invalidateProductCaches(product._id);
     res.status(201).json({ message: 'Review added' });
   } else {
     res.status(404).json({ message: 'Product not found' });
@@ -163,7 +195,9 @@ const createProductReview = async (req, res) => {
 // @route   GET /api/products/top
 // @access  Public
 const getTopProducts = async (req, res) => {
-  const products = await Product.find({}).sort({ rating: -1 }).limit(3);
+  const products = await getOrSetCache('products:top', PRODUCT_CACHE_TTL, async () =>
+    Product.find({}).sort({ rating: -1 }).limit(3).lean()
+  );
   res.json(products);
 };
 
@@ -179,14 +213,23 @@ const getSellerProducts = async (req, res) => {
 // @route   GET /api/products/:id/recommendations
 // @access  Public
 const getRecommendations = async (req, res) => {
-  const product = await Product.findById(req.params.id);
+  const recommendations = await getOrSetCache(
+    `products:recs:${req.params.id}`,
+    PRODUCT_CACHE_TTL,
+    async () => {
+      const product = await Product.findById(req.params.id).lean();
+      if (!product) return null;
 
-  if (product) {
-    // Simple recommendation: other products in the same category, excluding the current one
-    const recommendations = await Product.find({
-      category: product.category,
-      _id: { $ne: product._id },
-    }).limit(4);
+      return Product.find({
+        category: product.category,
+        _id: { $ne: product._id },
+      })
+        .limit(4)
+        .lean();
+    }
+  );
+
+  if (recommendations) {
     res.json(recommendations);
   } else {
     res.status(404).json({ message: 'Product not found' });

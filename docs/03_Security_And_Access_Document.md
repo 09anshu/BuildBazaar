@@ -1,7 +1,7 @@
 # 🔒 BuildBazaar — Security & Access Control Document
 
-> **Version:** 1.0  
-> **Last Updated:** August 2026  
+> **Version:** 1.1  
+> **Last Updated:** December 2026  
 > **Author:** BuildBazaar Engineering  
 > **Status:** Living Document
 
@@ -68,7 +68,7 @@ The token is returned as part of the login/register response body alongside user
 The `protect` middleware:
 1. Extracts the Bearer token from the `Authorization` header
 2. Verifies the token signature using `JWT_SECRET`
-3. Loads the full user document from MongoDB (excluding password)
+3. Resolves the user document from Redis cache (`user:auth:<id>`, 15-min TTL) with MongoDB fallback (excluding password); cache is invalidated on profile update, admin update, deletion, or password reset
 4. Attaches the user to `req.user` for downstream middleware and controllers
 5. Returns `401 Unauthorized` if token is missing, malformed, or expired
 

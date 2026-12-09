@@ -108,7 +108,7 @@ The platform supports **5 distinct user roles**, each with dedicated capabilitie
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
 | PRD-201 | Add to cart with quantity management and dynamic wholesale tier price recalculation | P0 | ✅ Implemented |
-| PRD-202 | Cart persistence across browser sessions (localStorage) | P0 | ✅ Implemented |
+| PRD-202 | Cart persistence across browser sessions (`localStorage` for guests) and cross-device Redis sync with server-side price/stock/coupon validation for logged-in users | P0 | ✅ Implemented |
 | PRD-203 | Multi-step checkout flow: Cart → Shipping → Payment → Review → Place Order | P0 | ✅ Implemented |
 | PRD-204 | Coupon/discount code input with real-time validation and application | P1 | ✅ Implemented |
 | PRD-205 | Saved shipping addresses for returning users | P1 | ✅ Implemented |

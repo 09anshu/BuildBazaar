@@ -1,15 +1,27 @@
 const Offer = require('../models/Offer');
+const { getOrSetCache, invalidateCache, invalidatePattern } = require('../utils/cache');
+
+const OFFER_CACHE_TTL = 60; // 1 minute (time-bound validity windows)
+
+const invalidateOfferCaches = async () => {
+  await Promise.all([
+    invalidateCache('offers:active'),
+    invalidatePattern('offers:product:*'),
+  ]);
+};
 
 // @desc    Get all offers
 // @route   GET /api/offers
 // @access  Public
 const getOffers = async (req, res) => {
   try {
-    const currentDate = new Date();
-    const offers = await Offer.find({
-      isActive: true,
-      validFrom: { $lte: currentDate },
-      validUntil: { $gte: currentDate }
+    const offers = await getOrSetCache('offers:active', OFFER_CACHE_TTL, async () => {
+      const currentDate = new Date();
+      return Offer.find({
+        isActive: true,
+        validFrom: { $lte: currentDate },
+        validUntil: { $gte: currentDate },
+      }).lean();
     });
     res.json(offers);
   } catch (error) {
@@ -36,6 +48,7 @@ const createOffer = async (req, res) => {
     });
 
     const createdOffer = await offer.save();
+    await invalidateOfferCaches();
     // Broadcast updated offers list
     try {
       const emitter = req.io || global.io;
@@ -69,6 +82,7 @@ const updateOffer = async (req, res) => {
       if (validUntil) offer.validUntil = new Date(validUntil);
 
       const updatedOffer = await offer.save();
+      await invalidateOfferCaches();
       try {
         const emitter = req.io || global.io;
         if (emitter) emitter.emit('offerListUpdated');
@@ -94,6 +108,7 @@ const deleteOffer = async (req, res) => {
 
     if (offer) {
       await offer.deleteOne();
+      await invalidateOfferCaches();
       try {
         const emitter = req.io || global.io;
         if (emitter) emitter.emit('offerListUpdated');
@@ -128,17 +143,18 @@ const getAllOffers = async (req, res) => {
 const getOffersByProduct = async (req, res) => {
   try {
     const productId = req.params.productId;
-    const currentDate = new Date();
-
-    // Find active offers that are valid today and either site-wide or specific to product
-    const offers = await Offer.find({
-      isActive: true,
-      validFrom: { $lte: currentDate },
-      validUntil: { $gte: currentDate },
-      $or: [
-        { applicableProducts: { $size: 0 } },
-        { applicableProducts: productId }
-      ]
+    const offers = await getOrSetCache(`offers:product:${productId}`, OFFER_CACHE_TTL, async () => {
+      const currentDate = new Date();
+      // Find active offers that are valid today and either site-wide or specific to product
+      return Offer.find({
+        isActive: true,
+        validFrom: { $lte: currentDate },
+        validUntil: { $gte: currentDate },
+        $or: [
+          { applicableProducts: { $size: 0 } },
+          { applicableProducts: productId },
+        ],
+      }).lean();
     });
     res.json(offers);
   } catch (error) {

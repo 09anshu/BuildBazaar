@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { addToCart, removeFromCart, applyCoupon, removeCoupon, clearCart, saveOrderNotes } from '../store/slices/cartSlice';
+import { addToCart, removeFromCart, applyCoupon, removeCoupon, clearCart, saveOrderNotes, clearCartWarnings } from '../store/slices/cartSlice';
 import { validateCoupon } from '../store/slices/offerSlice';
 import { createEnquiry } from '../store/slices/orderSlice';
 import { Trash2, ChevronLeft, ShieldCheck, Tag, Check } from 'lucide-react';
@@ -11,7 +11,7 @@ const CartPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { cartItems, appliedCoupon, shippingAddress, paymentMethod, orderNotes: cartOrderNotes } = useSelector((state) => state.cart);
+  const { cartItems, appliedCoupon, shippingAddress, paymentMethod, orderNotes: cartOrderNotes, warnings } = useSelector((state) => state.cart);
   const { validatingCoupon } = useSelector((state) => state.offers);
   const { userInfo } = useSelector((state) => state.auth);
   
@@ -19,6 +19,10 @@ const CartPage = () => {
   const [orderNotes, setOrderNotes] = useState(cartOrderNotes || '');
   const [quoteError, setQuoteError] = useState('');
   const [notesSaved, setNotesSaved] = useState(false);
+
+  useEffect(() => {
+    setOrderNotes(cartOrderNotes || '');
+  }, [cartOrderNotes]);
 
   const handleNotesChange = (val) => {
     setOrderNotes(val);
@@ -123,6 +127,22 @@ const CartPage = () => {
 
         {/* Left Column: Cart Items */}
         <div className="lg:col-span-8 flex flex-col space-y-md">
+          {warnings && warnings.length > 0 && (
+            <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-4 flex items-start justify-between gap-4">
+              <div className="text-sm space-y-1">
+                {warnings.map((w, idx) => (
+                  <p key={idx}>{w}</p>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => dispatch(clearCartWarnings())}
+                className="text-xs font-bold uppercase tracking-wider text-amber-800 hover:underline flex-shrink-0"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           {cartItems.length === 0 ? (
             <div className="text-center py-12 bg-surface-container-lowest border border-outline-variant rounded-lg p-md">
               <p className="text-xl mb-4 font-headline-md text-on-surface">Your Procurement Cart is empty.</p>

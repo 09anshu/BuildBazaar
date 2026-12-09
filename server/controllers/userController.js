@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../models/User');
+const { invalidateUserAuthCache } = require('../middleware/authMiddleware');
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -163,6 +164,7 @@ const resetPassword = async (req, res) => {
   user.resetPasswordToken = undefined;
   user.resetPasswordExpire = undefined;
   await user.save();
+  await invalidateUserAuthCache(user._id);
 
   res.json({
     _id: user._id,
@@ -209,6 +211,7 @@ const updateUserProfile = async (req, res) => {
     }
 
     const updatedUser = await user.save();
+    await invalidateUserAuthCache(updatedUser._id);
 
     res.json({
       _id: updatedUser._id,
@@ -238,6 +241,7 @@ const deleteUser = async (req, res) => {
 
   if (user) {
     await user.deleteOne();
+    await invalidateUserAuthCache(req.params.id);
     res.json({ message: 'User removed' });
   } else {
     res.status(404).json({ message: 'User not found' });
@@ -269,6 +273,7 @@ const updateUser = async (req, res) => {
     user.role = req.body.role || user.role;
 
     const updatedUser = await user.save();
+    await invalidateUserAuthCache(updatedUser._id);
 
     res.json({
       _id: updatedUser._id,

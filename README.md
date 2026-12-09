@@ -9,8 +9,8 @@ A modern, full-stack e-commerce web application for buying and selling construct
 | Layer            | Technologies                                                     |
 | ---------------- | ---------------------------------------------------------------- |
 | **Frontend**     | React 19, React Router DOM 7, Redux Toolkit, Tailwind CSS 3      |
-| **Backend**      | Node.js, Express 5, MongoDB, Mongoose 9                          |
-| **Auth**         | JWT (JSON Web Tokens), Bcrypt.js                                 |
+| **Backend**      | Node.js, Express 5, MongoDB, Mongoose 9, Redis (`ioredis`), BullMQ |
+| **Auth**         | JWT (JSON Web Tokens), Bcrypt.js (with Redis user lookup caching) |
 | **Real-Time**    | Socket.IO (Client & Server)                                      |
 | **UI & Styling** | Lucide React, Framer Motion, Tailwind Merge, clsx                                |
 | **Utilities**    | Axios, SheetJS (xlsx), Multer (File Uploads)                     |
@@ -24,7 +24,7 @@ A modern, full-stack e-commerce web application for buying and selling construct
 - Browse products by category (Cement, Steel, Tools, Machinery, Rentals, Safety Equipment, Electrical, Plumbing, Paint)
 - Advanced filtering by Category, Brand, Material Type, Price Range, and Availability
 - Full-text search across all products
-- Add to cart with quantity management
+- Add to cart with quantity management, wholesale tier pricing, and Redis-backed cross-device sync & server-side stock/coupon validation (merges guest `localStorage` cart on login)
 - Immersive product detail page with image gallery, stock status, delivery estimates, highlights, and specifications
 
 ### 👤 User Authentication & Accounts
@@ -46,6 +46,12 @@ A modern, full-stack e-commerce web application for buying and selling construct
 - Order history with status tracking
 - Payment integration (mock)
 - Staff can mark orders as delivered
+- Automated unpaid standard order cancellation after 10 hours via Redis/BullMQ delayed jobs (with hourly fallback sweep)
+
+### ⚡ Redis Performance & Caching
+- **API Response Caching:** Cache-aside responses for product listings, product details, top products, recommendations, active offers, and published FAQs with automatic invalidation on writes
+- **Auth Middleware Caching:** Caches authenticated user profiles (`user:auth:<id>`) in Redis for 15 minutes and invalidates on profile, role, password, or delete actions
+- **Graceful Fallback:** Automatically falls back to MongoDB and in-memory handlers if Redis is not running locally
 
 ### 🤖 AI & Support
 - AI-powered product recommendations based on categories
@@ -187,6 +193,16 @@ The platform features **three segregated dashboards**, ensuring each team only h
 | PUT    | `/read-all`                 | Private | Mark all as read          |
 | PUT    | `/:id/read`                 | Private | Mark single notification as read |
 
+### Cart — `/api/cart`
+| Method | Endpoint              | Access  | Description                                      |
+| ------ | --------------------- | ------- | ------------------------------------------------ |
+| GET    | `/`                   | Private | Get Redis cart hydrated & validated from MongoDB |
+| PUT    | `/items`              | Private | Add or update item quantity (`POST /items` alias)|
+| DELETE | `/items/:productId`   | Private | Remove item from cart                            |
+| PUT    | `/meta`               | Private | Update shipping address, payment, coupon, notes  |
+| DELETE | `/`                   | Private | Clear cart items, coupon, and order notes        |
+| POST   | `/merge`              | Private | Merge guest `localStorage` cart into Redis on login |
+
 ### File Upload — `/api/upload`
 | Method | Endpoint                    | Access  | Description               |
 | ------ | --------------------------- | ------- | ------------------------- |
@@ -253,8 +269,10 @@ construction_equip/
 │
 ├── server/                          # Express Backend
 │   ├── config/
-│   │   └── db.js                    # MongoDB connection
+│   │   ├── db.js                    # MongoDB connection
+│   │   └── redis.js                 # Redis (ioredis) + BullMQ connection helpers
 │   ├── controllers/
+│   │   ├── cartController.js        # Redis-backed, server-validated cart CRUD
 │   │   ├── notificationController.js  # Notification CRUD + helper
 │   │   ├── offerController.js       # Offer/promo CRUD
 │   │   ├── orderController.js       # Order management + auto-notifications
@@ -269,12 +287,16 @@ construction_equip/
 │   │   ├── Product.js               # Product schema with wholesale tiers
 │   │   └── User.js                  # User schema with role enum
 │   ├── routes/
+│   │   ├── cartRoutes.js
 │   │   ├── notificationRoutes.js
 │   │   ├── offerRoutes.js
 │   │   ├── orderRoutes.js
 │   │   ├── productRoutes.js
 │   │   ├── uploadRoutes.js
 │   │   └── userRoutes.js
+│   ├── utils/
+│   │   ├── cache.js                 # Redis cache-aside & pattern invalidation helpers
+│   │   └── cronJobs.js              # BullMQ order-auto-cancel queue + fallback sweep
 │   ├── uploads/                     # Stored product images
 │   ├── seed.js                      # Database seeder (products + admin user)
 │   ├── server.js                    # Express app entry point
@@ -291,6 +313,7 @@ construction_equip/
 
 - **Node.js** v16 or higher
 - **MongoDB** installed locally or a cloud URI (e.g. MongoDB Atlas)
+- **Redis** (recommended) running locally on `127.0.0.1:6379` via Docker (`docker compose up -d` using [docker-compose.yml](docker-compose.yml)). If Redis is unavailable, the server falls back gracefully to MongoDB/in-memory mode.
 
 ---
 
@@ -313,6 +336,7 @@ construction_equip/
    MONGO_URI=mongodb://localhost:27017/construction_equip
    JWT_SECRET=your_secret_key
    NODE_ENV=development
+   REDIS_URL=redis://127.0.0.1:6379
    ```
 
 4. **Seed the database** (optional but recommended — creates products + admin user):
@@ -342,6 +366,9 @@ From the Admin Panel → **Users & Roles** tab, you can create new staff account
 | `npm run server`    | Root                     | Run only the backend (with nodemon)      |
 | `npm run client`    | Root                     | Run only the frontend                    |
 | `npm run install-all` | Root                   | Install deps for root, server, and client |
+| `npm run redis:up`    | Root                   | Start Redis container via Docker Compose (AOF persistence) |
+| `npm run redis:down`  | Root                   | Stop Redis Docker container              |
+| `npm run redis:logs`  | Root                   | Stream Redis container logs              |
 
 ---
 
